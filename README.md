@@ -10,16 +10,46 @@ A game-based web platform where users can log in, add friends, play a game onlin
 
 ## Instructions
 
-_TBD once the skeleton runs._
+### Prerequisites
 
-Prerequisites: Docker and Docker Compose.
+- Docker with Docker Compose v2
+- Node.js 24.23.0 (`nvm use`) for local npm scripts and tests
+- [`mkcert`](https://github.com/FiloSottile/mkcert) for a locally trusted HTTPS certificate
+- Latest stable Google Chrome for browser checks
+
+### Run the application
 
 ```bash
-cp .env.example .env   # then fill in the values
+cp .env.example .env        # set POSTGRES_PASSWORD; "change_me" is rejected at startup
+./scripts/dev-certs.sh      # one-time: trust the local CA and create nginx/certs/*.pem
 docker compose up --build
 ```
 
-Then open https://localhost.
+Then open https://localhost. Nginx is the only published service and serves HTTPS only.
+`.env` and the certificates are git-ignored; never commit them.
+
+Check the backend:
+
+```bash
+curl --fail https://localhost/api/health/live    # process is running
+curl --fail https://localhost/api/health/ready   # database is reachable
+```
+
+Stop with `docker compose down`. Do not add `--volumes` unless you want to delete the
+local database.
+
+### Develop and test
+
+```bash
+npm ci
+npm run dev                  # API + frontend with live reload (needs a reachable PostgreSQL)
+npm run lint && npm run typecheck && npm test
+npm run test:integration     # backend HTTP tests, then the Compose scripts (needs Docker)
+npm run test:e2e             # Playwright against https://localhost (needs the stack running)
+```
+
+New to the project? [docs/development-setup.md](docs/development-setup.md) lists every tool to install and
+configure. See `specs/001-platform-foundation/quickstart.md` for the full validation guide.
 
 ## Team Information
 
@@ -36,13 +66,13 @@ Then open https://localhost.
 - **Task board:** GitHub Projects / Issues
 - **Communication:** Discord
 - **Meetings:** weekly sync
-- **Git workflow:** feature branches and pull requests into `main`, with at least 1 approval, no direct pushes, and Conventional Commits
+- **Git workflow:** one branch per module from `main`; task branches from the module branch merge back through pull requests; the finished module is merged into `main` with at least 1 approval. No direct pushes to `main`; Conventional Commits
 
 ## Technical Stack
 
 _TBD: final choices and the reasons for them._
 
-- **Frontend:** React, Tailwind / Bootstrap
+- **Frontend:** React, Vite, Tailwind CSS
 - **Backend:** NestJS (TypeScript)
 - **Database:** PostgreSQL
 - **Infrastructure:** Nginx (HTTPS) and Docker Compose
@@ -71,7 +101,9 @@ _TBD: references (documentation, tutorials, articles)._
 
 GitHub Copilot assisted with project governance, Spec Kit configuration, the Platform
 Foundation specification, technical research, implementation planning, and task
-generation and refinement. No application code has been implemented through this
-assistance yet. Contributors remain responsible for reviewing, understanding, and
-verifying AI-assisted work before submitting it, and for updating this disclosure as
-AI use evolves.
+generation and refinement. It also generated the initial foundation implementation:
+the npm workspaces, the React/Vite and NestJS scaffolds, lint, format and test tooling,
+environment validation, Prisma and database connectivity, the health endpoints, the
+Nginx and Docker Compose configuration, and their tests. Contributors remain responsible
+for reviewing, understanding, and verifying AI-assisted work before submitting it, and
+for updating this disclosure as AI use evolves.

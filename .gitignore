@@ -27,3 +27,7 @@ Thumbs.db
 # Local data
 *.sqlite
 postgres-data/
+
+# Test output
+test-results/
+playwright-report/

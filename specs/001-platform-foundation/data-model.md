@@ -11,6 +11,9 @@ statistics data belong to their respective later modules.
   step is a successful no-op; no fake domain tables or empty SQL migrations are added.
   Later domain modules commit real migrations under `backend/prisma/migrations/`.
   Verify successful deployment on a fresh database and repeat startup without changes.
+  Run it with `npm run migrate:deploy -w backend`; against a database with no migrations
+  it reports "No pending migrations to apply" and exits 0, and it exits non-zero when
+  the database is unreachable.
 - A named Compose volume retains the database directory across service restarts.
 - The database is reachable only from the internal Compose network by default.
 - Readiness checks use a database connection check and do not expose credentials or

@@ -127,7 +127,24 @@ Notes:
   mkcert CA installed (section 3). It uses `NODE_OPTIONS=--use-system-ca` so Node trusts
   that CA. Reports go to `playwright-report/` and `test-results/` (git-ignored).
 
-## 6. Troubleshooting
+## 6. Git hooks and CI
+
+`npm ci` installs [Husky](https://typicode.github.io/husky/) git hooks automatically (the
+`prepare` script). They are a fast local safety net, not the enforcement:
+
+| Hook         | What it does                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `pre-commit` | Refuses `.env`, `*.pem`, `*.key`, `*.crt`; runs ESLint and Prettier on staged files       |
+| `commit-msg` | Enforces Conventional Commits (commitlint) and rejects `Co-authored-by` trailers          |
+| `pre-push`   | Refuses pushes to `main`; runs `npm run typecheck` and `npm test`                         |
+
+If hooks do not run after cloning, run `npm run prepare`. Do not bypass them with
+`--no-verify`: CI (`.github/workflows/ci.yml`) runs lint, format, types, unit and
+integration tests, the Compose scripts and the Playwright smoke test on every pull request.
+Maintainers should additionally enable branch protection on `main` (pull request required,
+1 approval, required CI checks, squash merging only).
+
+## 7. Troubleshooting
 
 | Symptom                                                    | Cause and fix                                                                                          |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -141,7 +158,7 @@ Notes:
 | `EBADENGINE` warnings from npm                             | Your Node differs from `.nvmrc`; switch with `nvm use`.                                                |
 | Stale frontend after editing files                         | The frontend image copies sources at build time; rebuild with `docker compose up --build`.             |
 
-## 7. Contributing workflow (summary)
+## 8. Contributing workflow (summary)
 
 Work on a task branch named `<module-branch>-Txxx-<slug>`, open a pull request into the
 module branch, and never commit directly to `main`. Do not add `Co-authored-by` or AI

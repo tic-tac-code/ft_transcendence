@@ -1,0 +1,6 @@
+# Conventional Commits (Constitution) and no AI/co-author attribution trailers (AGENTS.md).
+if grep -qiE '^co-authored-by:' "$1"; then
+  echo "Commit messages must not contain Co-authored-by trailers." >&2
+  exit 1
+fi
+npx --no -- commitlint --edit "$1"

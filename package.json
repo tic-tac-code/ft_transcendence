@@ -16,12 +16,15 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:integration": "npm run test:integration -w backend && bash scripts/run-compose-tests.sh",
-    "test:e2e": "NODE_OPTIONS=--use-system-ca playwright test"
+    "test:e2e": "NODE_OPTIONS=--use-system-ca playwright test",
+    "prepare": "husky || true"
   },
   "engines": {
     "node": ">=24.23.0 <25"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "concurrently": "^10.0.7",
@@ -29,7 +32,16 @@
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "typescript-eslint": "^8.74.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,html,yaml,yml}": "prettier --write"
   }
 }

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, '001-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, unit and backend integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:integration -w backend
+
+  compose:
+    name: Compose integration scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/run-compose-tests.sh
+
+  e2e:
+    name: Playwright smoke test over HTTPS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install mkcert and create a trusted certificate
+        run: |
+          curl -fsSL -o mkcert "https://dl.filippo.io/mkcert/latest?for=linux/amd64"
+          sudo install mkcert /usr/local/bin/mkcert
+          ./scripts/dev-certs.sh
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          sed -i 's/change_me/ci-only-password/' .env
+          docker compose up -d --build --wait
+      - run: npm run test:e2e
+      - if: failure()
+        run: docker compose logs --no-color --tail 100
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

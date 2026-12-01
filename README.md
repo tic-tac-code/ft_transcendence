@@ -66,7 +66,7 @@ configure. See `specs/001-platform-foundation/quickstart.md` for the full valida
 - **Task board:** GitHub Projects / Issues
 - **Communication:** Discord
 - **Meetings:** weekly sync
-- **Git workflow:** one branch per module from `main`; task branches from the module branch merge back through pull requests; the finished module is merged into `main` with at least 1 approval. No direct pushes to `main`; Conventional Commits
+- **Git workflow:** one branch per module from `main`; task branches from the module branch merge back through pull requests; the finished module is squash-merged into `main` (one commit per module) with at least 1 approval. No direct pushes to `main`; Conventional Commits
 
 ## Technical Stack
 

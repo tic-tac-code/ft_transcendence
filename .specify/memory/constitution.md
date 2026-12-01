@@ -65,6 +65,9 @@ them. This keeps the project understandable and practical to maintain.
   into that module branch. Once all tasks in a module are complete, the module branch MUST
   be submitted as a pull request to `main`. Direct pushes to `main` are not permitted.
   Every pull request requires at least one approval.
+- The pull request from a module branch to `main` MUST be squash-merged so that each module
+  lands on `main` as a single Conventional Commit, keeping the history of `main` linear
+  and readable. Task pull requests into a module branch are not squashed by this rule.
 - Commits MUST use Conventional Commits. Shared ESLint and Prettier configuration MUST be
   used for code quality and formatting.
 - Pull requests MUST describe the behavior changed and provide relevant verification
@@ -86,4 +89,4 @@ and non-semantic refinements. Every amendment MUST update the version and last-a
 date. Compliance MUST be reviewed during planning and pull-request review; a deviation
 requires an explicit rationale and approval through the amendment process.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.3.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01

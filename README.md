@@ -69,4 +69,9 @@ _TBD: references (documentation, tutorials, articles)._
 
 ### AI usage
 
-_TBD: which tasks and which parts of the project AI was used for._
+GitHub Copilot assisted with project governance, Spec Kit configuration, the Platform
+Foundation specification, technical research, implementation planning, and task
+generation and refinement. No application code has been implemented through this
+assistance yet. Contributors remain responsible for reviewing, understanding, and
+verifying AI-assisted work before submitting it, and for updating this disclosure as
+AI use evolves.

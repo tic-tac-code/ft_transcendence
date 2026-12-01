@@ -31,7 +31,7 @@ application shell.
 
 **Purpose**: Establish the project workspaces and shared development tooling.
 
-- [ ] T001 Create the root npm workspace manifest, lockfile, and Node version pin in
+- [X] T001 Create the root npm workspace manifest, lockfile, and Node version pin in
   `package.json`, `package-lock.json`, and `.nvmrc`.
 - [ ] T002 Scaffold the React/Vite frontend with Tailwind CSS and the NestJS/Express
   backend packages in `frontend/package.json`, `frontend/vite.config.ts`,

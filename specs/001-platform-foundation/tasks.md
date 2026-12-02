@@ -185,6 +185,9 @@ test pass from a clean checkout.
 - [X] T020 Describe the T019 quality gates (commitlint in CI, gitleaks, `npm audit`, axe
   accessibility scans, Dependabot alerts, and the fourth required CI check) in
   `docs/project-overview.md`.
+- [X] T021 Re-run CI when a pull request is edited (`edited` trigger in
+  `.github/workflows/ci.yml`) and document pull request targets, Conventional Commit
+  titles, and the template in `docs/development-setup.md` and `docs/project-overview.md`.
 
 ---
 
@@ -218,6 +221,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T018 depends on T009 and T016.
   T019 depends on T015 and the existing CI workflow.
   T020 depends on T018 and T019.
+  T021 depends on T019 and T020.
 
 ### Task-Branch Integration
 

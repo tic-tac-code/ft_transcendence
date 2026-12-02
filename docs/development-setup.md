@@ -215,7 +215,8 @@ an allowlist entry in a `.gitleaks.toml`. A real secret that reached a commit mu
 rotated, not just deleted.
 
 If hooks do not run after cloning, run `npm run prepare`. Do not bypass them with
-`--no-verify`: CI (`.github/workflows/ci.yml`) re-checks everything on every pull request:
+`--no-verify`: CI (`.github/workflows/ci.yml`) re-checks everything on every pull request,
+including when its title or description is edited:
 
 | CI job                                              | What it checks                                                                                       |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -255,6 +256,23 @@ Work on a task branch named `<module-branch>-Txxx-<slug>`, open a pull request i
 module branch, and never commit directly to `main`. Do not add `Co-authored-by` or AI
 attribution trailers to commits. See [README.md](../README.md) and the Constitution in
 `.specify/memory/constitution.md` for the full rules.
+
+### Opening a pull request
+
+- **Target branch:** a task branch always targets its module branch (for example
+  `001-platform-foundation`). Only the module branch opens a pull request into `main`, and
+  that one is squash-merged once the module is complete.
+- **Title:** CI lints the title with commitlint, because a squash merge uses it as the
+  commit message. Use `<type>: <summary>` in lower case, without a trailing period:
+  - Task PR: `docs: describe the new quality gates in the project overview (T020)`
+  - Module PR into `main`: `feat: implement platform foundation module`
+- **Replace generated titles:** GitHub and GitKraken pre-fill the title from the branch
+  name (for example `001 platform foundation t020 ...`), which fails the check. Rewrite it
+  before creating the PR.
+- **Description:** fill in the template's _What_ and _How to test_ sections, including the
+  commands you ran and their results, and tick only the checklist items that apply.
+- **Fixing a failed title check:** edit the title; CI re-runs automatically on the edit.
+  The **Re-run jobs** button reuses the old title, so it does not help here.
 
 ## 9. Optional database tools, VS Code extensions, and Spec Kit
 

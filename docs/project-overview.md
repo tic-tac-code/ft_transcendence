@@ -163,29 +163,40 @@ Spec Kit's optional before/after command hooks are separate from Git hooks.
 | embedded-postgres | Supplies an isolated database for backend integration tests. |
 | Compose integration scripts | Check startup ordering, migration failure, HTTPS certificates, exposed ports, and persistence. |
 | Playwright | Exercises the real HTTPS application in Chrome, including keyboard navigation, viewport layouts, API access, and console cleanliness. |
+| axe-core (`@axe-core/playwright`) | Scans the rendered pages for WCAG 2.1 A/AA accessibility violations during the Playwright run. |
+| `npm audit` | Fails CI when a dependency has a known high or critical vulnerability. |
+| gitleaks | Scans the full git history in CI, and optionally staged changes before each commit, for committed secrets. |
+| commitlint | Validates Conventional Commit messages locally and, in CI, every pull request commit and the pull request title. |
 
-The platform's checks have passed locally on macOS, and CI runs them on Linux. The browser
-trust fix has passed the GitHub Actions checks on its fix branch. Windows/WSL setup
-instructions are provided, but the environment has not been independently validated on a
-Windows workstation. A passing fix-branch run does not update another branch: that branch
-must receive the fix and run CI again.
+The platform's checks have passed locally on macOS, and CI runs them on Linux, the
+delivery and evaluation target. Windows/WSL setup instructions are provided, but the
+environment has not been independently validated on a Windows workstation. A passing run
+on one branch does not update another branch: that branch must receive the change and run
+CI again. Dependabot alerts are enabled on the repository and report vulnerable
+dependencies without opening automatic update pull requests.
 
 ### Git hooks versus CI
 
 **Husky** installs the local hooks. **lint-staged** limits formatting/linting to staged
 files. **commitlint** validates Conventional Commit messages.
 
-- `pre-commit` blocks common environment/certificate filenames and runs staged checks.
-  This filename guard is not a comprehensive secret-content scanner.
+- `pre-commit` blocks common environment/certificate filenames, runs staged checks, and,
+  when gitleaks is installed, scans the staged changes for secrets. Without gitleaks it
+  only warns, so the CI secret scan remains the authoritative check.
 - `commit-msg` checks the commit format and rejects `Co-authored-by` trailers.
 - `pre-push` blocks direct pushes to `main` and runs type checks and unit tests.
 
-[GitHub Actions](../.github/workflows/ci.yml) runs three jobs on pull requests:
-general checks and backend integration, Compose integration, and HTTPS Playwright tests.
-Unlike local hooks, CI runs independently of a contributor's machine.
+[GitHub Actions](../.github/workflows/ci.yml) runs four jobs on pushes and pull requests:
+commit messages and secret scan (commitlint and gitleaks), general checks (dependency
+audit, lint, formatting, types, unit tests, build, and backend integration), Compose
+integration, and HTTPS Playwright tests with accessibility scans. The commit and title
+linting steps run only on pull requests. Unlike local hooks, CI runs independently of a
+contributor's machine.
 
-The `main` ruleset is configured to require a PR, one approval, squash merging, and the
-three CI checks. GitHub reported that it was not enforced while the repository was
+The `main` ruleset is configured to require a PR, one approval, squash merging, and all
+four CI checks. GitHub reported that it was not enforced while the repository was
+private on the organization's current plan; enforcement must be verified after the
+planned visibility change. GitHub reported that it was not enforced while the repository was
 private on the organization's current plan; enforcement must be verified after the
 planned visibility change.
 

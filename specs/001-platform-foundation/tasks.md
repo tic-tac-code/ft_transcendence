@@ -182,6 +182,9 @@ test pass from a clean checkout.
   an optional gitleaks staged scan in `.husky/pre-commit`; `npm audit --audit-level=high`
   in CI; and axe WCAG 2.1 A/AA scans in `tests/e2e/foundation.spec.ts`. Document them in
   `docs/development-setup.md`.
+- [X] T020 Describe the T019 quality gates (commitlint in CI, gitleaks, `npm audit`, axe
+  accessibility scans, Dependabot alerts, and the fourth required CI check) in
+  `docs/project-overview.md`.
 
 ---
 
@@ -214,6 +217,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
 - **Polish (Phase 4)**: T016-T017 follow successful completion of the story checks.
   T018 depends on T009 and T016.
   T019 depends on T015 and the existing CI workflow.
+  T020 depends on T018 and T019.
 
 ### Task-Branch Integration
 

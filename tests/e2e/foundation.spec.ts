@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // Any console warning/error or uncaught exception fails the test.
@@ -46,6 +47,22 @@ for (const viewport of [
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflows).toBe(false);
+  });
+}
+
+for (const route of [
+  { path: '/', heading: 'ft_transcendence' },
+  { path: '/about', heading: 'About' },
+]) {
+  test(`has no detectable WCAG 2.1 AA violations on ${route.path}`, async ({ page }) => {
+    await page.goto(route.path);
+    await expect(page.getByRole('heading', { level: 1, name: route.heading })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(violations.map(({ id, help, nodes }) => ({ id, help, nodes: nodes.length }))).toEqual(
+      [],
+    );
   });
 }
 

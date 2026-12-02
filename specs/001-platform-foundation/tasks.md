@@ -173,6 +173,11 @@ test pass from a clean checkout.
   and align any corrected commands in `README.md`.
 - [X] T017 Verify `.env`, local certificate files, and generated artifacts are
   ignored by `.gitignore` and `.dockerignore`.
+- [X] T019 Add quality gates: a CI job linting every pull request commit and title with
+  commitlint, rejecting `Co-authored-by` trailers, and scanning git history with gitleaks;
+  an optional gitleaks staged scan in `.husky/pre-commit`; `npm audit --audit-level=high`
+  in CI; and axe WCAG 2.1 A/AA scans in `tests/e2e/foundation.spec.ts`. Document them in
+  `docs/development-setup.md`.
 
 ---
 
@@ -203,6 +208,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T012 depends on T008. T013 depends on T007-T009. T014 depends on T007 and T013.
   T015 depends on T009, T010, and T013.
 - **Polish (Phase 4)**: T016-T017 follow successful completion of the story checks.
+  T019 depends on T015 and the existing CI workflow.
 
 ### Task-Branch Integration
 

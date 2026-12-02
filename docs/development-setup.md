@@ -1,41 +1,57 @@
 # Development and Testing Setup
 
 Everything needed to run, develop and test ft_transcendence from a clean machine. The
-commands below were validated on macOS (Apple silicon) with Homebrew and Colima; Linux
-notes are given where they differ.
+project is developed on macOS, Linux, and Windows through WSL2, and is delivered and
+evaluated on Linux. Use the OS-specific notes below; on Windows, run project commands
+inside WSL rather than a native Windows shell.
 
 ## 1. What you need
 
-| Tool                      | Why                                                            | Version            |
-| ------------------------- | -------------------------------------------------------------- | ------------------ |
-| Node.js + npm             | Local scripts, unit/integration tests, Playwright              | 24.23.0 (`.nvmrc`) |
-| Docker + Compose v2       | Runs PostgreSQL, backend, frontend and Nginx                   | Docker 29, Compose 5 |
-| mkcert                    | Locally trusted HTTPS certificate for `https://localhost`      | any recent         |
-| Google Chrome             | Playwright runs against the `chrome` channel                   | latest             |
-| openssl, python3, curl    | Used by the Compose test scripts (preinstalled on macOS/Linux) | any                |
+Every contributor needs to complete this setup on the machine or WSL2 environment they
+work in. Follow the install steps for your OS, then install the project dependencies,
+create your own `.env` and trusted localhost certificates, and verify the app locally.
+GitHub Actions runs checks separately; it does not set up your machine.
 
-Nginx does **not** need to be installed on the host: it runs in a container.
+| Tool                   | Why                                                           | Version            |
+| ---------------------- | ------------------------------------------------------------- | ------------------ |
+| Git                    | Clones the repository and runs the local contribution hooks  | any recent         |
+| Node.js + npm          | Local scripts, unit/integration tests, Playwright             | 24.23.0 (`.nvmrc`) |
+| Docker + Compose v2    | Runs PostgreSQL, backend, frontend and Nginx                  | Docker 29, Compose 5 |
+| mkcert                 | Locally trusted HTTPS certificate for `https://localhost`     | any recent         |
+| Google Chrome          | Playwright runs against the `chrome` channel                  | latest             |
+| openssl, Python 3, curl | Used by the Compose test scripts; available on Linux/WSL/macOS | any                |
+
+Nginx does **not** need to be installed on the host: it runs in a container. PostgreSQL
+also runs in Docker for the normal workflow. These instructions were exercised on macOS
+and Linux CI; the Windows instructions use WSL2 and Docker Desktop's WSL integration.
+
+For an explanation of the architecture, completed work, and development tools, see
+[Project Overview](./project-overview.md).
 
 ## 2. Install the tools
 
 ### macOS
 
-1. Install [Homebrew](https://brew.sh) if you don't have it, then add it to your PATH:
+1. Install [Homebrew](https://brew.sh) if you don't have it, then add it to your PATH.
+   Apple silicon:
 
    ```sh
    eval "$(/opt/homebrew/bin/brew shellenv zsh)"   # also add this line to ~/.zprofile
    ```
 
-2. Install the tools. Colima is a lightweight Docker runtime; Docker Desktop works too
-   (then skip `colima` and the Colima steps below).
+   Intel Macs use `/usr/local/bin/brew` instead of `/opt/homebrew/bin/brew`.
+
+2. Install the tools. Colima is a lightweight Docker runtime; Docker Desktop is an
+   alternative (then skip `colima` and its startup step).
 
    ```sh
    brew install mkcert docker docker-compose colima
    brew install --cask google-chrome
    ```
 
-3. Register the Compose plugin with the Docker CLI by putting this in
-   `~/.docker/config.json` (merge with any existing content):
+3. If using the Homebrew Docker CLI, register the Compose plugin by putting this in
+   `~/.docker/config.json` (merge with any existing content; Intel Homebrew commonly
+   uses `/usr/local/lib/docker/cli-plugins`):
 
    ```json
    { "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"] }
@@ -51,36 +67,63 @@ Nginx does **not** need to be installed on the host: it runs in a container.
    Colima does not start automatically after a reboot; run `colima start` again
    (or `brew services start colima`).
 
-5. Use Node 24.23.0, for example with [nvm](https://github.com/nvm-sh/nvm):
-
-   ```sh
-   nvm install && nvm use      # reads .nvmrc
-   node -v                     # v24.23.0
-   ```
-
 ### Linux
 
-Install Docker Engine with the Compose plugin, `mkcert` (and `libnss3-tools` for browser
-trust), Google Chrome and Node 24.23.0 using your distribution's packages or the vendors'
-instructions.
+Install Node.js 24.23.0, Docker Engine with the Compose plugin, `mkcert`, Google Chrome,
+`libnss3-tools`, OpenSSL, Python 3, and curl using your distribution's packages or the
+vendors' instructions. On Debian/Ubuntu, the browser certificate utility package is
+`libnss3-tools`.
 
-On a fresh Linux machine or CI runner, create Chrome's NSS certificate database before
-running `./scripts/dev-certs.sh`, so mkcert can install its CA into both the system and
-browser trust stores:
+On a fresh Linux machine, create Chrome's NSS certificate database before running
+`./scripts/dev-certs.sh`, so mkcert can install its CA into the system and Chrome trust
+stores:
 
 ```sh
 mkdir -p "$HOME/.pki/nssdb"
-# Only initialize a new database; do not overwrite an existing one.
 if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then
   certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
 fi
 ```
+
+For the CI runner, the workflow installs and initializes these dependencies itself.
+
+### Windows (WSL2)
+
+Use a Linux distribution such as Ubuntu under WSL2; the project scripts and Docker
+workflow target a Linux shell. Install WSL2 and [VS Code's WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl),
+then open the repository from inside WSL (for example, keep it under `~/src/` rather than
+`/mnt/c/` for better filesystem performance).
+
+Recommended Docker setup:
+
+1. Install Docker Desktop for Windows and enable its WSL2 engine.
+2. In Docker Desktop settings, enable WSL integration for the Linux distribution you use.
+3. From the WSL terminal, verify `docker info` and `docker compose version`. Do not install
+   a second Docker daemon inside WSL when using Docker Desktop integration.
+4. Inside WSL, install Node.js 24.23.0, mkcert, Google Chrome for Linux, `libnss3-tools`,
+   OpenSSL, Python 3, and curl using the Linux instructions above. WSLg can display Linux
+   GUI applications such as Chrome; use that Chrome for the Playwright `chrome` channel.
+5. Initialize `$HOME/.pki/nssdb` as shown in the Linux section before generating the
+   development certificate.
+
+Run all `npm`, `docker`, `mkcert`, and `./scripts/...` commands from the WSL terminal.
+WSL2 forwards localhost ports, so the app should be available at `https://localhost`.
+Use certificates generated and trusted inside WSL for the Linux Chrome tests. A native
+Windows browser has a separate certificate trust store; it may report the WSL-issued
+development certificate as untrusted.
 
 ## 3. Configure the project
 
 ```sh
 git clone git@github.com:tic-tac-code/ft_transcendence.git
 cd ft_transcendence
+```
+
+Switch to your working branch before continuing. Use Node.js 24.23.0 on whichever OS
+you develop on. If you use [nvm](https://github.com/nvm-sh/nvm), run
+`nvm install && nvm use` from the repository root to read `.nvmrc`. Then run:
+
+```sh
 npm ci                          # install all workspace dependencies
 cp .env.example .env            # then edit .env
 ```
@@ -113,7 +156,8 @@ curl https://localhost/api/health/ready    # {"status":"ok"} once PostgreSQL is 
 ```
 
 Only Nginx publishes a host port (443). PostgreSQL data lives in a named Docker volume and
-survives restarts; `docker compose down -v` deletes it.
+survives restarts; `docker compose down -v` deletes it. To browse the database with
+pgAdmin 4, see [section 9](#connecting-pgadmin-4-to-the-compose-database).
 
 For live-reload development without containers, use `npm run dev` (needs a PostgreSQL
 instance matching your `.env` with `POSTGRES_HOST=localhost`).
@@ -161,12 +205,14 @@ Maintainers should additionally enable branch protection on `main` (pull request
 | Symptom                                                    | Cause and fix                                                                                          |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `Cannot connect to the Docker daemon`                      | Docker runtime not running: `colima start` (or start Docker Desktop).                                  |
-| `docker: unknown command: docker compose`                  | Compose plugin not registered: see step 3 of the macOS install.                                        |
+| `docker: unknown command: docker compose`                  | Install/enable the Compose plugin for your OS; on macOS with Homebrew see step 3 above.                |
 | Nginx restarts with `cannot load certificate`              | Run `./scripts/dev-certs.sh`; the files must be in `nginx/certs/`.                                     |
 | Browser or Playwright reports an untrusted certificate     | Run `mkcert -install` again; restart the browser. For Node, use `--use-system-ca` (already in the script). |
 | Backend exits at startup naming a setting                  | `.env` is missing a value or still has `change_me`.                                                    |
 | Port 443 already in use                                    | Stop whatever uses it (another web server or stack) before `docker compose up`.                        |
-| Compose test: Nginx cannot find certificate fixtures (macOS) | The Docker VM only shares your home directory. Use `npm run test:integration`, which sets `TMPDIR` under `$HOME`; if running a script directly, export `TMPDIR` to a folder inside `$HOME`. |
+| Compose test: Nginx cannot find certificate fixtures (macOS) | The Colima VM only shares your home directory. Use `npm run test:integration`, which sets `TMPDIR` under `$HOME`; if running a script directly, export `TMPDIR` to a folder inside `$HOME`. |
+| Docker commands fail in WSL2                                | Start Docker Desktop and enable WSL integration for the active distribution.                           |
+| Chrome in WSL reports an untrusted certificate              | Install `libnss3-tools`, initialize WSL's NSS database, then rerun `./scripts/dev-certs.sh`.            |
 | `EBADENGINE` warnings from npm                             | Your Node differs from `.nvmrc`; switch with `nvm use`.                                                |
 | Stale frontend after editing files                         | The frontend image copies sources at build time; rebuild with `docker compose up --build`.             |
 
@@ -176,3 +222,97 @@ Work on a task branch named `<module-branch>-Txxx-<slug>`, open a pull request i
 module branch, and never commit directly to `main`. Do not add `Co-authored-by` or AI
 attribution trailers to commits. See [README.md](../README.md) and the Constitution in
 `.specify/memory/constitution.md` for the full rules.
+
+## 9. Optional database tools, VS Code extensions, and Spec Kit
+
+### PostgreSQL and pgAdmin 4
+
+- [PostgreSQL downloads](https://www.postgresql.org/download/) provide platform-specific
+  installers. Some installers bundle pgAdmin; otherwise use
+  [pgAdmin 4 downloads](https://www.pgadmin.org/download/).
+- PostgreSQL is the database server; pgAdmin 4 is a graphical tool for browsing databases,
+  running SQL, and administering the server.
+- A host PostgreSQL installation is useful for `npm run dev` outside Docker, but is
+  **not required** for the Compose workflow. pgAdmin is optional and is not installed
+  by the project's scripts.
+- By default the Compose database does not publish any host port. For a quick terminal
+  session, no port is needed: `docker compose exec postgres psql -U <POSTGRES_USER> -d
+  <POSTGRES_DB>`.
+
+### Connecting pgAdmin 4 to the Compose database
+
+pgAdmin runs on your machine, outside the Docker network, so it can only reach the
+container if PostgreSQL publishes a host port. The opt-in
+[`compose.db-tools.yaml`](../compose.db-tools.yaml) overlay does that, bound to
+`127.0.0.1` only, so the database is never reachable from other machines. The default
+`docker compose up` (which is what CI, the tests, and the evaluation use) is unchanged.
+
+1. Start the stack with the overlay (add `--build` as usual when sources changed):
+
+   ```sh
+   docker compose -f compose.yaml -f compose.db-tools.yaml up -d
+   docker compose ps postgres      # PORTS shows 127.0.0.1:5432->5432/tcp
+   ```
+
+   If a host PostgreSQL already uses port 5432, set another port in `.env`, e.g.
+   `POSTGRES_HOST_PORT=5433`, and use that port below.
+
+2. In pgAdmin 4: **Object Explorer → right-click Servers → Register → Server…**
+
+   | Tab        | Field                 | Value                                              |
+   | ---------- | --------------------- | -------------------------------------------------- |
+   | General    | Name                  | `ft_transcendence (local)` (any label)             |
+   | Connection | Host name/address     | `127.0.0.1`                                        |
+   | Connection | Port                  | `5432` (or your `POSTGRES_HOST_PORT`)              |
+   | Connection | Maintenance database  | value of `POSTGRES_DB` in your `.env`              |
+   | Connection | Username              | value of `POSTGRES_USER` in your `.env`            |
+   | Connection | Password              | value of `POSTGRES_PASSWORD` in your `.env`        |
+   | Parameters | SSL mode              | `prefer` (traffic never leaves your machine)        |
+
+   Only tick **Save password?** if your OS account is private to you; pgAdmin stores it
+   in its own configuration, outside the repository.
+
+3. Expand **Databases → `<POSTGRES_DB>` → Schemas → public → Tables**. Until a module adds
+   Prisma migrations the only table is `_prisma_migrations` (or none at all).
+
+4. To close the port again, restart without the overlay:
+   `docker compose up -d` (Compose removes the published port from the container).
+
+Per-OS notes:
+
+- **macOS (Colima)**: Colima forwards published ports to the Mac, so a pgAdmin installed
+  on macOS connects to `127.0.0.1` as above.
+- **Linux**: works as above with native Docker.
+- **Windows (WSL2)**: with Docker Desktop, ports published by containers are reachable
+  from Windows at `127.0.0.1`, so pgAdmin for Windows connects as above. A pgAdmin
+  installed inside WSL also works. If the connection is refused from Windows, run the
+  same `docker compose ps` check from WSL and confirm Docker Desktop's WSL integration is on.
+
+**Viewing versus changing the schema.** Use pgAdmin freely to inspect tables, run queries,
+and edit *data* in your local database. Do **not** make lasting *schema* changes (tables,
+columns, indexes, constraints) through pgAdmin: every other contributor, CI, and the
+evaluation environment build the database only from the Prisma migrations, so manual
+changes would exist on your machine alone and cause migration drift. Change
+`backend/prisma/schema.prisma`, create a migration with Prisma, and commit it. Prototype
+in pgAdmin if useful, then reset with `docker compose down -v` (this deletes your local
+data) and re-apply the migrations.
+
+### Recommended VS Code extensions
+
+These are editor conveniences, not prerequisites for building or testing:
+
+| Extension | Purpose |
+| --- | --- |
+| [TypeScript Native Preview](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview) | Experimental native TypeScript tooling. Optional; it does not replace the project's pinned TypeScript compiler or CI checks. |
+| [Pretty TypeScript Errors](https://marketplace.visualstudio.com/items?itemName=yoavbls.pretty-ts-errors) | Makes TypeScript diagnostics easier to read. |
+| [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) | Formats code using the repository's Prettier configuration. |
+| [Material Icon Theme](https://marketplace.visualstudio.com/items?itemName=PKief.material-icon-theme) | Adds recognizable file and folder icons. |
+| [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) | Helps inspect Git history, blame, and changes. |
+
+### GitHub Spec Kit
+
+[GitHub Spec Kit](https://github.com/github/spec-kit) supports the specification,
+planning, and task workflow used in this repository. It is not needed to run the app.
+The project includes its templates, scripts, and agent skills; see
+[Project Overview](./project-overview.md#4-how-we-used-github-spec-kit) for their roles,
+and the upstream documentation for installation and usage.

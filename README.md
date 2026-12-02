@@ -50,6 +50,8 @@ npm run test:e2e             # Playwright against https://localhost (needs the s
 
 New to the project? [docs/development-setup.md](docs/development-setup.md) lists every tool to install and
 configure. See `specs/001-platform-foundation/quickstart.md` for the full validation guide.
+For an explanation of the work completed, architecture, and tools, see
+[Project Overview](docs/project-overview.md).
 
 ## Team Information
 

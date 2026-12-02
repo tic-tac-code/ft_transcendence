@@ -173,6 +173,10 @@ test pass from a clean checkout.
   and align any corrected commands in `README.md`.
 - [X] T017 Verify `.env`, local certificate files, and generated artifacts are
   ignored by `.gitignore` and `.dockerignore`.
+- [X] T018 Document cross-platform (macOS, Linux, Windows/WSL2) contributor onboarding in
+  `docs/development-setup.md` and `docs/project-overview.md`, and add the opt-in,
+  loopback-only `compose.db-tools.yaml` overlay for connecting pgAdmin 4 to the Compose
+  database without changing the default published ports.
 
 ---
 
@@ -203,6 +207,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T012 depends on T008. T013 depends on T007-T009. T014 depends on T007 and T013.
   T015 depends on T009, T010, and T013.
 - **Polish (Phase 4)**: T016-T017 follow successful completion of the story checks.
+  T018 depends on T009 and T016.
 
 ### Task-Branch Integration
 

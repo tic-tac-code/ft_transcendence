@@ -64,6 +64,18 @@ Install Docker Engine with the Compose plugin, `mkcert` (and `libnss3-tools` for
 trust), Google Chrome and Node 24.23.0 using your distribution's packages or the vendors'
 instructions.
 
+On a fresh Linux machine or CI runner, create Chrome's NSS certificate database before
+running `./scripts/dev-certs.sh`, so mkcert can install its CA into both the system and
+browser trust stores:
+
+```sh
+mkdir -p "$HOME/.pki/nssdb"
+# Only initialize a new database; do not overwrite an existing one.
+if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then
+  certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+fi
+```
+
 ## 3. Configure the project
 
 ```sh

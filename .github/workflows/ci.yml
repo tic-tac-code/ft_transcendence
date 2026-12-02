@@ -49,6 +49,10 @@ jobs:
       - run: npm ci
       - name: Install mkcert and create a trusted certificate
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3-tools
+          mkdir -p "$HOME/.pki/nssdb"
+          certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
           curl -fsSL -o mkcert "https://dl.filippo.io/mkcert/latest?for=linux/amd64"
           sudo install mkcert /usr/local/bin/mkcert
           ./scripts/dev-certs.sh

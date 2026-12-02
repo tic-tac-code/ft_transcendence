@@ -173,6 +173,7 @@ instance matching your `.env` with `POSTGRES_HOST=localhost`).
 | `npm run build`            | Type-check and build both workspaces                            | no            |
 | `npm run test:integration` | Backend HTTP tests (embedded PostgreSQL), then Compose scripts  | yes           |
 | `npm run test:e2e`         | Playwright browser flow against `https://localhost`             | yes, stack running |
+| `npm audit --audit-level=high` | Known high/critical vulnerabilities in dependencies         | no            |
 
 Notes:
 
@@ -181,7 +182,13 @@ Notes:
   so they do not touch your running stack or its data. They need no `.env` or certificates.
 - `npm run test:e2e` expects the stack to be running (`docker compose up --build`) and the
   mkcert CA installed (section 3). It uses `NODE_OPTIONS=--use-system-ca` so Node trusts
-  that CA. Reports go to `playwright-report/` and `test-results/` (git-ignored).
+  that CA. Reports go to `playwright-report/` and `test-results/` (git-ignored). It also
+  runs [axe](https://github.com/dequelabs/axe-core) accessibility scans (WCAG 2.1 A/AA) on
+  each page; any detected violation fails the test with the rule ID.
+- `npm audit` failures usually come from a transitive dependency. Prefer upgrading the
+  direct dependency; if no fixed release exists yet, pin the patched version under
+  `overrides` in the root `package.json` (as done for Prisma's `effect` dependency) and
+  verify the affected tool still works.
 
 ## 6. Git hooks and CI
 
@@ -190,13 +197,39 @@ Notes:
 
 | Hook         | What it does                                                                              |
 | ------------ | ----------------------------------------------------------------------------------------- |
-| `pre-commit` | Refuses `.env`, `*.pem`, `*.key`, `*.crt`; runs ESLint and Prettier on staged files       |
+| `pre-commit` | Refuses `.env`, `*.pem`, `*.key`, `*.crt`; scans staged content with gitleaks (if installed); runs ESLint and Prettier on staged files |
 | `commit-msg` | Enforces Conventional Commits (commitlint) and rejects `Co-authored-by` trailers          |
 | `pre-push`   | Refuses pushes to `main`; runs `npm run typecheck` and `npm test`                         |
 
+[gitleaks](https://github.com/gitleaks/gitleaks) detects secrets (API keys, tokens,
+private keys) inside file contents, which the filename check cannot. Installing it is
+recommended but optional; without it the hook prints a warning and CI still scans:
+
+- macOS: `brew install gitleaks`
+- Linux / WSL2: download the `linux_x64` archive from the
+  [gitleaks releases](https://github.com/gitleaks/gitleaks/releases), extract it, and
+  move the `gitleaks` binary onto your `PATH` (e.g. `/usr/local/bin`).
+
+If it reports a false positive, do not bypass the hook; ask a reviewer and, if agreed, add
+an allowlist entry in a `.gitleaks.toml`. A real secret that reached a commit must be
+rotated, not just deleted.
+
 If hooks do not run after cloning, run `npm run prepare`. Do not bypass them with
-`--no-verify`: CI (`.github/workflows/ci.yml`) runs lint, format, types, unit and
-integration tests, the Compose scripts and the Playwright smoke test on every pull request.
+`--no-verify`: CI (`.github/workflows/ci.yml`) re-checks everything on every pull request:
+
+| CI job                                              | What it checks                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Commit messages and secret scan                     | commitlint on every PR commit and on the PR title (the squash-merge message), no `Co-authored-by` trailers, gitleaks over the git history |
+| Lint, types, unit and backend integration tests     | `npm audit --audit-level=high`, lint, format, types, unit tests, build, backend integration tests      |
+| Compose integration scripts                         | Startup ordering, migration failure, certificates, published ports, persistence                       |
+| Playwright smoke test over HTTPS                    | Browser flow, keyboard navigation, layouts, axe accessibility scans, API through Nginx                |
+
+Commit body lines over 100 characters only produce a warning; header rules are errors.
+A newly published advisory can make `npm audit` fail on a PR that did not change
+dependencies; fix it as described in section 5 rather than ignoring it. Repository
+admins should also enable **Dependabot alerts** (Settings → Advanced Security, called "Code security" on some plans) so new
+advisories are reported between pull requests; automatic Dependabot update PRs are not
+used, because PRs into `main` must come from module branches.
 Maintainers should additionally enable branch protection on `main` (pull request required,
 1 approval, required CI checks, squash merging only).
 

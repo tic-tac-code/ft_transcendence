@@ -177,6 +177,11 @@ test pass from a clean checkout.
   `docs/development-setup.md` and `docs/project-overview.md`, and add the opt-in,
   loopback-only `compose.db-tools.yaml` overlay for connecting pgAdmin 4 to the Compose
   database without changing the default published ports.
+- [X] T019 Add quality gates: a CI job linting every pull request commit and title with
+  commitlint, rejecting `Co-authored-by` trailers, and scanning git history with gitleaks;
+  an optional gitleaks staged scan in `.husky/pre-commit`; `npm audit --audit-level=high`
+  in CI; and axe WCAG 2.1 A/AA scans in `tests/e2e/foundation.spec.ts`. Document them in
+  `docs/development-setup.md`.
 
 ---
 
@@ -208,6 +213,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T015 depends on T009, T010, and T013.
 - **Polish (Phase 4)**: T016-T017 follow successful completion of the story checks.
   T018 depends on T009 and T016.
+  T019 depends on T015 and the existing CI workflow.
 
 ### Task-Branch Integration
 

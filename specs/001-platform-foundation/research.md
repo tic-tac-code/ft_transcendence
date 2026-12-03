@@ -45,16 +45,16 @@ choices needed for the runnable foundation.
   Internal traffic between Nginx, frontend, backend, and database may use the Compose
   network.
 - Use a locally trusted development certificate (for example, generated with
-  [mkcert](https://github.com/FiloSottile/mkcert)); mount certificate and key read-only,
-  and never commit them. This avoids browser certificate warnings while keeping private
-  keys local.
+  [mkcert](https://github.com/FiloSottile/mkcert)) for browser verification. Mount the
+  local certificate directory read-write so Nginx can generate a self-signed localhost
+  certificate if both files are absent. Existing files are left untouched; never commit
+  certificates or private keys.
 - Route the frontend and `/api` through the same HTTPS origin. The local Vite server
   supports development reload; its WebSocket upgrade must pass through the proxy. Keep
   the Nginx WebSocket upgrade pattern ready for the later Socket.IO module without
   introducing a socket service in this module.
-- Do not publish an HTTP browser entry point. Local certificate setup is a one-time
-  prerequisite; `docker compose up --build` remains the documented application startup
-  command.
+- Do not publish an HTTP browser entry point. `docker compose up --build` is the documented
+  startup command; local CA setup is only required for a browser-trusted certificate.
 
 ### Configuration and health
 
@@ -79,8 +79,9 @@ choices needed for the runnable foundation.
   channel against latest stable Chrome, trusting the local CA instead of disabling TLS
   verification.
 - Include absent, empty, placeholder, and malformed settings, delayed database
-  readiness, migration failure, and missing/invalid certificates. Verify only Nginx
-  HTTPS is host-published and that startup errors/logs do not disclose sentinel secrets.
+  readiness, migration failure, fallback certificate generation, and missing/invalid
+  certificate failures. Verify only Nginx HTTPS is host-published and that startup
+  errors/logs do not disclose sentinel secrets.
 - Keep test data isolated from contributor data; do not make test cleanup delete the
   persistent development volume.
 
@@ -91,7 +92,7 @@ choices needed for the runnable foundation.
 | Node 24 LTS | Node 26 LTS | Prisma ORM 7's documented runtime support includes Node 24 but not Node 26; Prisma ORM 8 remains a release candidate. |
 | Debian-based Node images | Alpine Node images | Alpine can work, but Prisma's OpenSSL/libc requirements add avoidable first-setup risk. |
 | Health checks and dependency conditions | Fixed startup sleeps or retry loops only | Compose supports health-based and successful-completion dependencies, which express readiness directly. |
-| Local trusted certificate | Untrusted self-signed certificate | A trusted local certificate avoids browser warnings and matches the Chrome acceptance criteria. |
+| Local trusted certificate for browser verification | Validate browser behavior using the self-signed fallback | A trusted local certificate avoids browser warnings and matches the Chrome acceptance criteria. |
 | npm workspaces | Separate package managers per app | A single npm lockfile simplifies onboarding and reproducibility. |
 | One modular backend | Microservices, Redis, or a message broker | No demonstrated foundation requirement justifies the extra services. |
 

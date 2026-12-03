@@ -65,8 +65,19 @@ them. This keeps the project understandable and practical to maintain.
   into that module branch. Once all tasks in a module are complete, the module branch MUST
   be submitted as a pull request to `main`. Direct pushes to `main` are not permitted.
   Every pull request requires at least one approval.
+- The pull request from a module branch to `main` MUST be squash-merged so that each module
+  lands on `main` as a single Conventional Commit, keeping the history of `main` linear
+  and readable. Task pull requests into a module branch are not squashed by this rule.
 - Commits MUST use Conventional Commits. Shared ESLint and Prettier configuration MUST be
   used for code quality and formatting.
+- The repository MUST provide shared git hooks, installed automatically by `npm ci`, that
+  block secret and certificate files, enforce Conventional Commits, and run lint and
+  format checks on staged files. Hooks are a local safety net: contributors MUST NOT
+  bypass them (for example with `--no-verify`), and they do not replace CI.
+- A CI workflow MUST run lint, format, type checks, unit and integration tests, and the
+  end-to-end smoke test on every pull request. Pull requests MUST NOT be merged while
+  required CI checks fail, and `main` MUST be protected so that this and the approval
+  requirement above are enforced by the platform.
 - Pull requests MUST describe the behavior changed and provide relevant verification
   evidence. Reviewers MUST check applicable tests, security boundaries, and conformance
   with this Constitution before approving.
@@ -86,4 +97,4 @@ and non-semantic refinements. Every amendment MUST update the version and last-a
 date. Compliance MUST be reviewed during planning and pull-request review; a deviation
 requires an explicit rationale and approval through the amendment process.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.4.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01

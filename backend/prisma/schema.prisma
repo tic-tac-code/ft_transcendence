@@ -1,0 +1,6 @@
+// The foundation module defines no domain models. Later modules add models together
+// with committed migrations under prisma/migrations/. The connection URL is supplied by
+// prisma.config.ts.
+datasource db {
+  provider = "postgresql"
+}

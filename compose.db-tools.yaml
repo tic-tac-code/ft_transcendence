@@ -1,0 +1,7 @@
+# Opt-in overlay for local database tools such as pgAdmin 4 or psql.
+# Publishes PostgreSQL on loopback only; never use it for evaluation or shared hosts.
+#   docker compose -f compose.yaml -f compose.db-tools.yaml up -d
+services:
+  postgres:
+    ports:
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432'

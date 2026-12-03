@@ -1,8 +1,6 @@
 # Platform Foundation Quickstart
 
-This guide describes the expected validation flow for the foundation module. The
-commands become runnable as the corresponding setup tasks add the Compose and npm
-scripts.
+This guide describes the validation flow for the foundation module.
 
 ## Prerequisites
 
@@ -17,11 +15,12 @@ scripts.
 2. Install the local development CA and create certificates for localhost:
 
    ```sh
-   mkcert -install
-   mkdir -p nginx/certs
-   mkcert -cert-file nginx/certs/localhost.pem \
-     -key-file nginx/certs/localhost-key.pem localhost 127.0.0.1 ::1
+   ./scripts/dev-certs.sh
    ```
+
+   This runs `mkcert -install` and writes `nginx/certs/localhost.pem` and
+   `nginx/certs/localhost-key.pem`, which are git-ignored. This step is optional: without
+   it, Nginx creates a self-signed certificate on first start and the browser shows a warning.
 
 3. Start the application:
 
@@ -29,15 +28,18 @@ scripts.
    docker compose up --build
    ```
 
-4. Confirm process and dependency readiness:
+4. Confirm process and dependency readiness. If you skipped step 2, add
+   `--cacert nginx/certs/localhost.pem` to each `curl` command to trust the fallback
+   certificate for that request only.
 
    ```sh
    curl --fail https://localhost/api/health/live
    curl --fail https://localhost/api/health/ready
    ```
 
-5. Open `https://localhost` in Chrome. Verify the page is responsive and keyboard
-   usable, with no JavaScript console warnings or errors.
+5. Open `https://localhost` in Chrome. If you skipped step 2, accept the browser's
+   certificate warning for the self-signed certificate. Verify the page is responsive
+   and keyboard usable, with no JavaScript console warnings or errors.
 
 ## Verify persistence and configuration handling
 
@@ -54,9 +56,10 @@ scripts.
 - Delay database readiness and verify the migration job waits for it, then the backend
   waits for successful migration deployment. A failed migration job must prevent backend
   startup.
-- Use temporary certificate fixtures to verify missing/malformed files prevent HTTPS
-  serving with actionable diagnostics and expired/hostname-mismatched certificates fail
-  normal TLS verification.
+- Verify the Compose startup tests generate a fallback certificate from an empty,
+  writable mount and load the frontend and readiness endpoint over HTTPS. The tests
+  also confirm that missing files in a read-only mount and malformed files prevent HTTPS
+  serving, and that expired or hostname-mismatched certificates fail TLS verification.
 - Inspect rendered Compose port mappings and probe HTTP to verify Nginx HTTPS is the
   only host-published service. Run these checks in isolated test projects without
   editing contributor configuration or removing their data.
@@ -70,19 +73,29 @@ docker compose down
 Do not add `--volumes` when verifying persistence; removing the named volume deletes
 the local database state.
 
-## Planned project checks
+## Project checks
 
-T003 will install and configure Vitest, React Testing Library, Supertest, NestJS testing
-utilities, and Playwright. It will provide root scripts for `npm run lint`,
-`npm run typecheck`, `npm test`, `npm run test:integration`, and `npm run test:e2e`.
-`test:integration` runs the Compose startup and persistence scripts sequentially. Run
-these checks before the module branch is reviewed into `main`.
+Install dependencies with `npm ci`, then use the root scripts:
 
-Before browser verification, install npm dependencies with `npm ci` and ensure the
-latest stable Google Chrome is installed and up to date. If Chrome is missing, install
-it with `npx playwright install chrome` after T003 provides the Playwright dependency.
-Trust the local CA in the browser test environment; the Playwright `chrome` channel
-must use normal certificate validation without `ignoreHTTPSErrors` or insecure browser
-flags. Record the Chrome version with the browser-test result. T003 supplies
-`playwright.config.ts` and workspace-specific Vitest configuration; no application
-test tooling exists yet at this planning stage.
+| Command                    | Purpose                                                              |
+| -------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`              | Build the backend, then run API and frontend with live reload        |
+| `npm run build`            | Type-check and build both workspaces                                 |
+| `npm run lint`             | ESLint across the repository                                         |
+| `npm run format:check`     | Prettier check (`npm run format` rewrites files)                     |
+| `npm run typecheck`        | TypeScript checks for both workspaces                                |
+| `npm test`                 | Vitest unit tests (frontend with Testing Library, backend `src/`)    |
+| `npm run test:integration` | Backend HTTP tests in `backend/test/`, then Compose scripts in sequence |
+| `npm run test:e2e`         | Playwright browser smoke flow against `https://localhost`            |
+
+`test:integration` runs the Compose startup and persistence scripts sequentially because
+they share Docker resources. Run these checks before the module branch is reviewed into
+`main`.
+
+### Browser verification
+
+Install the latest stable Google Chrome, or run `npx playwright install chrome`. Trust the
+local CA with `mkcert -install`; `playwright.config.ts` uses the `chrome` channel with
+normal certificate validation (`ignoreHTTPSErrors` is disabled) and must not use
+insecure browser flags. Record the Chrome version with the browser-test result.
+Set `E2E_BASE_URL` to test a different HTTPS origin.

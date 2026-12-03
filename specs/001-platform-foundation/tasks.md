@@ -31,12 +31,12 @@ application shell.
 
 **Purpose**: Establish the project workspaces and shared development tooling.
 
-- [ ] T001 Create the root npm workspace manifest, lockfile, and Node version pin in
+- [X] T001 Create the root npm workspace manifest, lockfile, and Node version pin in
   `package.json`, `package-lock.json`, and `.nvmrc`.
-- [ ] T002 Scaffold the React/Vite frontend with Tailwind CSS and the NestJS/Express
+- [X] T002 Scaffold the React/Vite frontend with Tailwind CSS and the NestJS/Express
   backend packages in `frontend/package.json`, `frontend/vite.config.ts`,
   `frontend/src/index.css`, `backend/package.json`, and `backend/src/`.
-- [ ] T003 Add shared lint, format, type-check, and test scripts in `package.json` and
+- [X] T003 Add shared lint, format, type-check, and test scripts in `package.json` and
   configure ESLint/Prettier in `eslint.config.mjs` and `.prettierrc.json`. Install test
   dependencies in `package.json`, `frontend/package.json`, and `backend/package.json`,
   updating `package-lock.json`: Vitest for both workspaces, React Testing Library,
@@ -57,7 +57,7 @@ application shell.
 **Purpose**: Establish database, configuration, proxy, and service startup before the
 initial application story is integrated.
 
-- [ ] T004 [P] Configure the model-free Prisma schema and Prisma 7 connection config in
+- [X] T004 [P] Configure the model-free Prisma schema and Prisma 7 connection config in
   `backend/prisma/schema.prisma` and `backend/prisma.config.ts`, and PostgreSQL
   connectivity in `backend/src/database/database.module.ts`. Declare dependencies in
   `backend/package.json` and update `package-lock.json`. Use the PostgreSQL driver for
@@ -66,13 +66,13 @@ initial application story is integrated.
   `specs/001-platform-foundation/data-model.md`: do not create fake domain models or
   empty SQL migrations. Later domain modules add real schema changes as committed
   migrations under `backend/prisma/migrations/`.
-- [ ] T005 [P] Validate required foundation environment variables without logging their
+- [X] T005 [P] Validate required foundation environment variables without logging their
   values in `backend/src/config/env.ts` and update the committed example in
   `.env.example`. Include focused validation tests in
   `backend/src/config/env.spec.ts` for valid input and absent, empty, placeholder, and
   malformed required settings. Verify actionable errors do not expose synthetic secret
   values, and run these tests before this task PR merges.
-- [ ] T006 [P] Configure Nginx HTTPS, same-origin `/api` routing, Vite HMR proxying, and
+- [X] T006 [P] Configure Nginx HTTPS, same-origin `/api` routing, Vite HMR proxying, and
   future WebSocket upgrade handling in `nginx/conf.d/default.conf`; add the local
   certificate helper in `scripts/dev-certs.sh`.
 - [ ] T007 Configure root Compose services, PostgreSQL health check and named volume,
@@ -87,7 +87,7 @@ initial application story is integrated.
   Inspect service states and migration results without depending on the health
   endpoints added in T008. Use an isolated Compose project, bounded waits, and
   non-secret diagnostics; T013 later expands this script.
-- [ ] T008 Implement safe liveness and database-readiness endpoints matching
+- [X] T008 Implement safe liveness and database-readiness endpoints matching
   `specs/001-platform-foundation/contracts/health.md` in
   `backend/src/health/health.controller.ts` and
   `backend/src/health/health.module.ts`. Include focused HTTP integration tests in
@@ -95,7 +95,7 @@ initial application story is integrated.
   database unavailability, and liveness remaining independent of database health.
   Provide an isolated test database fixture independent of later test tasks, and run
   these tests before this task PR merges.
-- [ ] T009 Document prerequisites, local certificate setup, one-command startup, and
+- [X] T009 Document prerequisites, local certificate setup, one-command startup, and
   health checks in `README.md` and `specs/001-platform-foundation/quickstart.md`.
   Maintain the README's AI-use disclosure as implementation progresses, accurately
   identifying assisted work and contributor responsibility for reviewing,
@@ -119,7 +119,7 @@ browser-side warnings or errors.
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Build the responsive, keyboard-accessible initial application shell
+- [X] T010 [US1] Build the responsive, keyboard-accessible initial application shell
   with Tailwind CSS in `frontend/src/App.tsx` and `frontend/src/index.css`. Include
   focused Vitest and React Testing Library tests for rendering, accessible navigation,
   and keyboard activation in `frontend/src/App.test.tsx`, and run them before this
@@ -127,34 +127,34 @@ browser-side warnings or errors.
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Extend the existing Vitest and React Testing Library suite in
+- [X] T011 [P] [US1] Extend the existing Vitest and React Testing Library suite in
   `frontend/src/App.test.tsx` with full keyboard focus traversal and navigation
   interaction coverage across the initial shell. Reuse T010's rendering and keyboard
   activation tests instead of duplicating them; browser layout coverage belongs to T015.
-- [ ] T012 [P] [US1] Extend backend integration coverage in
+- [X] T012 [P] [US1] Extend backend integration coverage in
   `backend/test/health.e2e-spec.ts` and `backend/test/config.e2e-spec.ts`. Verify
   readiness recovers after database connectivity returns and exercise the real startup
   configuration path with absent, empty, unchanged-placeholder, and malformed settings.
   Assert invalid configuration prevents startup, identifies the setting, and exposes
   no synthetic sentinel secrets in errors or captured logs. Reuse T005's validator
   tests and T008's HTTP contract tests rather than duplicating their assertions.
-- [ ] T013 [US1] Extend the Compose startup smoke test from T007 in
+- [X] T013 [US1] Extend the Compose startup smoke test from T007 in
   `tests/integration/compose-startup.sh` that verifies HTTPS health endpoints, a
   successful initial no-op migration deployment, and repeat startup without schema
   changes. Delay database readiness and assert migration/backend startup ordering;
-  surface a failed migration job without starting the backend. Cover missing,
-  malformed, expired, and hostname-mismatched certificates: missing/malformed files
-  must prevent HTTPS serving with an actionable diagnostic, and expired/mismatched
-  certificates must fail normal TLS verification. Assert no plaintext HTTP, frontend,
+  surface a failed migration job without starting the backend. Verify missing files
+  in a read-only mount and malformed files prevent HTTPS serving with an actionable
+  diagnostic, and expired/mismatched certificates fail normal TLS verification.
+  Assert no plaintext HTTP, frontend,
   backend, or database host ports are published; only Nginx HTTPS is public. Inspect
   rendered Compose ports as well as probing HTTP. Use isolated Compose projects and
   temporary configuration/certificate fixtures; do not change contributor files.
   Bound waits and report non-secret diagnostics on failure.
-- [ ] T014 [US1] Add a persistence test that writes isolated test data, restarts
+- [X] T014 [US1] Add a persistence test that writes isolated test data, restarts
   services without deleting the named volume, and verifies the data remains in
   `tests/integration/persistence.sh`. Use an isolated test database and a disposable
   test-only table; do not add a product entity or remove the contributor's volume.
-- [ ] T015 [US1] Add a Playwright smoke flow for HTTPS, keyboard navigation, narrow and
+- [X] T015 [US1] Add a Playwright smoke flow for HTTPS, keyboard navigation, narrow and
   wide viewports, and browser-console cleanliness in `tests/e2e/foundation.spec.ts`.
   Run against latest installed stable Chrome through `playwright.config.ts`, retain
   normal certificate validation, and fail on JavaScript console warnings/errors and
@@ -169,10 +169,29 @@ test pass from a clean checkout.
 
 **Purpose**: Validate the documented workflow and preserve the team's local data.
 
-- [ ] T016 Validate the setup and test commands in `specs/001-platform-foundation/quickstart.md`
+- [X] T016 Validate the setup and test commands in `specs/001-platform-foundation/quickstart.md`
   and align any corrected commands in `README.md`.
-- [ ] T017 Verify `.env`, local certificate files, and generated artifacts are
+- [X] T017 Verify `.env`, local certificate files, and generated artifacts are
   ignored by `.gitignore` and `.dockerignore`.
+- [X] T018 Document cross-platform (macOS, Linux, Windows/WSL2) contributor onboarding in
+  `docs/development-setup.md` and `docs/project-overview.md`, and add the opt-in,
+  loopback-only `compose.db-tools.yaml` overlay for connecting pgAdmin 4 to the Compose
+  database without changing the default published ports.
+- [X] T019 Add quality gates: a CI job linting every pull request commit and title with
+  commitlint, rejecting `Co-authored-by` trailers, and scanning git history with gitleaks;
+  an optional gitleaks staged scan in `.husky/pre-commit`; `npm audit --audit-level=high`
+  in CI; and axe WCAG 2.1 A/AA scans in `tests/e2e/foundation.spec.ts`. Document them in
+  `docs/development-setup.md`.
+- [X] T020 Describe the T019 quality gates (commitlint in CI, gitleaks, `npm audit`, axe
+  accessibility scans, Dependabot alerts, and the fourth required CI check) in
+  `docs/project-overview.md`.
+- [X] T021 Re-run CI when a pull request is edited (`edited` trigger in
+  `.github/workflows/ci.yml`) and document pull request targets, Conventional Commit
+  titles, and the template in `docs/development-setup.md` and `docs/project-overview.md`.
+- [X] T022 Support one-command startup without pre-generated certificates. Generate a
+  fallback localhost certificate in `nginx/entrypoint.d/40-default-cert.sh` and verify
+  first-start HTTPS in `tests/integration/compose-startup.sh`. Keep trusted certificates
+  for browser checks and document both startup paths.
 
 ---
 
@@ -203,6 +222,11 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T012 depends on T008. T013 depends on T007-T009. T014 depends on T007 and T013.
   T015 depends on T009, T010, and T013.
 - **Polish (Phase 4)**: T016-T017 follow successful completion of the story checks.
+  T018 depends on T009 and T016.
+  T019 depends on T015 and the existing CI workflow.
+  T020 depends on T018 and T019.
+  T021 depends on T019 and T020.
+  T022 depends on T009 and T013.
 
 ### Task-Branch Integration
 

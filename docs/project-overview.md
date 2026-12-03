@@ -190,21 +190,21 @@ files. **commitlint** validates Conventional Commit messages.
 commit messages and secret scan (commitlint and gitleaks), general checks (dependency
 audit, lint, formatting, types, unit tests, build, and backend integration), Compose
 integration, and HTTPS Playwright tests with accessibility scans. The commit and title
-linting steps run only on pull requests. Unlike local hooks, CI runs independently of a
-contributor's machine.
+linting steps run only on pull requests, and CI re-runs when a PR's title or description
+is edited. Unlike local hooks, CI runs independently of a contributor's machine.
 
 The `main` ruleset is configured to require a PR, one approval, squash merging, and all
 four CI checks. GitHub reported that it was not enforced while the repository was
-private on the organization's current plan; enforcement must be verified after the
-planned visibility change. GitHub reported that it was not enforced while the repository was
 private on the organization's current plan; enforcement must be verified after the
 planned visibility change.
 
 ## 6. Contribution workflow and next steps
 
 The intended workflow is a module branch from `main`, task branches from that module,
-and reviewed task PRs back into it. The completed module reaches `main` through a
-squash-merged PR, leaving one Conventional Commit per module.
+and reviewed task PRs back into it. Task PRs never target `main`. The completed module
+reaches `main` through a squash-merged PR whose Conventional Commit title becomes the
+single commit for that module; see "Opening a pull request" in
+[development-setup.md](development-setup.md) for title examples.
 
 The foundation lets subsequent modules focus on product behavior rather than repeatedly
 setting up infrastructure. Future work introduces actual product schemas, authentication,

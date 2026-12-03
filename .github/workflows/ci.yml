@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # `edited` re-runs CI when a PR title (the squash-merge message) or base changes.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main, '001-*']
 

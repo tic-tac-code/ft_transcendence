@@ -19,7 +19,8 @@ This guide describes the validation flow for the foundation module.
    ```
 
    This runs `mkcert -install` and writes `nginx/certs/localhost.pem` and
-   `nginx/certs/localhost-key.pem`, which are git-ignored.
+   `nginx/certs/localhost-key.pem`, which are git-ignored. This step is optional: without
+   it, Nginx creates a self-signed certificate on first start and the browser shows a warning.
 
 3. Start the application:
 

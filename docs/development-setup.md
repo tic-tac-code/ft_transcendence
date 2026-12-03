@@ -140,7 +140,10 @@ mkcert development CA to the system trust store):
 ```
 
 It writes `nginx/certs/localhost.pem` and `nginx/certs/localhost-key.pem`, both git-ignored.
-Without them Nginx refuses to start and logs `cannot load certificate`.
+If you skip this, Nginx creates a self-signed certificate in `nginx/certs/` on first start, so
+`docker compose up --build` still works; the browser warns about it and the Playwright tests
+need the trusted one. To switch later, run the script and restart Nginx
+(`docker compose restart nginx`).
 
 ## 4. Run the application
 
@@ -240,7 +243,7 @@ Maintainers should additionally enable branch protection on `main` (pull request
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `Cannot connect to the Docker daemon`                      | Docker runtime not running: `colima start` (or start Docker Desktop).                                  |
 | `docker: unknown command: docker compose`                  | Install/enable the Compose plugin for your OS; on macOS with Homebrew see step 3 above.                |
-| Nginx restarts with `cannot load certificate`              | Run `./scripts/dev-certs.sh`; the files must be in `nginx/certs/`.                                     |
+| Nginx restarts with `cannot load certificate`              | A file in `nginx/certs/` is invalid: delete both `.pem` files to get a self-signed one, or run `./scripts/dev-certs.sh`. |
 | Browser or Playwright reports an untrusted certificate     | Run `mkcert -install` again; restart the browser. For Node, use `--use-system-ca` (already in the script). |
 | Backend exits at startup naming a setting                  | `.env` is missing a value or still has `change_me`.                                                    |
 | Port 443 already in use                                    | Stop whatever uses it (another web server or stack) before `docker compose up`.                        |

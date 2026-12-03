@@ -21,7 +21,7 @@ A game-based web platform where users can log in, add friends, play a game onlin
 
 ```bash
 cp .env.example .env        # set POSTGRES_PASSWORD; "change_me" is rejected at startup
-./scripts/dev-certs.sh      # one-time: trust the local CA and create nginx/certs/*.pem
+./scripts/dev-certs.sh      # optional: trusted certificate (otherwise a self-signed one is created)
 docker compose up --build
 ```
 

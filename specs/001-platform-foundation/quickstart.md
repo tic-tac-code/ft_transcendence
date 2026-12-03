@@ -19,7 +19,8 @@ This guide describes the validation flow for the foundation module.
    ```
 
    This runs `mkcert -install` and writes `nginx/certs/localhost.pem` and
-   `nginx/certs/localhost-key.pem`, which are git-ignored.
+   `nginx/certs/localhost-key.pem`, which are git-ignored. This step is optional: without
+   it, Nginx creates a self-signed certificate on first start and the browser shows a warning.
 
 3. Start the application:
 
@@ -27,15 +28,18 @@ This guide describes the validation flow for the foundation module.
    docker compose up --build
    ```
 
-4. Confirm process and dependency readiness:
+4. Confirm process and dependency readiness. If you skipped step 2, add
+   `--cacert nginx/certs/localhost.pem` to each `curl` command to trust the fallback
+   certificate for that request only.
 
    ```sh
    curl --fail https://localhost/api/health/live
    curl --fail https://localhost/api/health/ready
    ```
 
-5. Open `https://localhost` in Chrome. Verify the page is responsive and keyboard
-   usable, with no JavaScript console warnings or errors.
+5. Open `https://localhost` in Chrome. If you skipped step 2, accept the browser's
+   certificate warning for the self-signed certificate. Verify the page is responsive
+   and keyboard usable, with no JavaScript console warnings or errors.
 
 ## Verify persistence and configuration handling
 
@@ -52,9 +56,10 @@ This guide describes the validation flow for the foundation module.
 - Delay database readiness and verify the migration job waits for it, then the backend
   waits for successful migration deployment. A failed migration job must prevent backend
   startup.
-- Use temporary certificate fixtures to verify missing/malformed files prevent HTTPS
-  serving with actionable diagnostics and expired/hostname-mismatched certificates fail
-  normal TLS verification.
+- Verify the Compose startup tests generate a fallback certificate from an empty,
+  writable mount and load the frontend and readiness endpoint over HTTPS. The tests
+  also confirm that missing files in a read-only mount and malformed files prevent HTTPS
+  serving, and that expired or hostname-mismatched certificates fail TLS verification.
 - Inspect rendered Compose port mappings and probe HTTP to verify Nginx HTTPS is the
   only host-published service. Run these checks in isolated test projects without
   editing contributor configuration or removing their data.

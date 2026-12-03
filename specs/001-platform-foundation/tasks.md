@@ -142,10 +142,10 @@ browser-side warnings or errors.
   `tests/integration/compose-startup.sh` that verifies HTTPS health endpoints, a
   successful initial no-op migration deployment, and repeat startup without schema
   changes. Delay database readiness and assert migration/backend startup ordering;
-  surface a failed migration job without starting the backend. Cover missing,
-  malformed, expired, and hostname-mismatched certificates: missing/malformed files
-  must prevent HTTPS serving with an actionable diagnostic, and expired/mismatched
-  certificates must fail normal TLS verification. Assert no plaintext HTTP, frontend,
+  surface a failed migration job without starting the backend. Verify missing files
+  in a read-only mount and malformed files prevent HTTPS serving with an actionable
+  diagnostic, and expired/mismatched certificates fail normal TLS verification.
+  Assert no plaintext HTTP, frontend,
   backend, or database host ports are published; only Nginx HTTPS is public. Inspect
   rendered Compose ports as well as probing HTTP. Use isolated Compose projects and
   temporary configuration/certificate fixtures; do not change contributor files.
@@ -188,6 +188,10 @@ test pass from a clean checkout.
 - [X] T021 Re-run CI when a pull request is edited (`edited` trigger in
   `.github/workflows/ci.yml`) and document pull request targets, Conventional Commit
   titles, and the template in `docs/development-setup.md` and `docs/project-overview.md`.
+- [X] T022 Support one-command startup without pre-generated certificates. Generate a
+  fallback localhost certificate in `nginx/entrypoint.d/40-default-cert.sh` and verify
+  first-start HTTPS in `tests/integration/compose-startup.sh`. Keep trusted certificates
+  for browser checks and document both startup paths.
 
 ---
 
@@ -222,6 +226,7 @@ Compose-backed checks T013-T015 share running services and must be run sequentia
   T019 depends on T015 and the existing CI workflow.
   T020 depends on T018 and T019.
   T021 depends on T019 and T020.
+  T022 depends on T009 and T013.
 
 ### Task-Branch Integration
 

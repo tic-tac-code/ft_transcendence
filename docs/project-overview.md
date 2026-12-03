@@ -109,11 +109,13 @@ and set up Husky hooks.
 The root [package manifest](../package.json) uses **npm workspaces**, so frontend and
 backend share one lockfile while keeping separate dependencies and scripts.
 
-Each contributor creates their own ignored `.env` and certificates. The local CA's
-private key must never be shared or committed. Node uses `--use-system-ca` during browser
-tests; Linux and WSL also need an NSS database so Chrome trusts the mkcert CA. Certificate
-trust is OS/environment-specific: a CA trusted in WSL is not automatically trusted by a
-native Windows browser, and a CA trusted on macOS is not shared with Linux CI.
+Each contributor configures their own ignored `.env`. Nginx generates a self-signed
+localhost certificate on first start if neither certificate file exists. Run mkcert
+via the setup guide for trusted browser use and tests. The local CA's private key must
+never be shared or committed. Node uses `--use-system-ca` during browser tests; Linux and
+WSL also need an NSS database so Chrome trusts the mkcert CA. Certificate trust is
+OS/environment-specific: a CA trusted in WSL is not automatically trusted by a native
+Windows browser, and a CA trusted on macOS is not shared with Linux CI.
 
 ## 4. How we used GitHub Spec Kit
 

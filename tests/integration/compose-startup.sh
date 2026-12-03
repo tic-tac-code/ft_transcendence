@@ -35,7 +35,7 @@ fail() {
   exit 1
 }
 
-new_project() { # new_project <name> <extra override yaml> [cert dir]
+new_project() { # new_project <name> <extra override yaml> [cert dir] [ro|rw]
   PROJECT="ft-startup-$1-$$"
   PROJECTS+=("$PROJECT")
   cat >"$TMP/override.yaml" <<YAML
@@ -45,7 +45,7 @@ services:
       - 127.0.0.1:$HTTPS_PORT:443
     volumes:
       - $ROOT/nginx/conf.d:/etc/nginx/conf.d:ro
-      - ${3:-$TMP/certs/valid}:/etc/nginx/certs:ro
+      - ${3:-$TMP/certs/valid}:/etc/nginx/certs:${4:-ro}
 $2
 YAML
 }
@@ -76,15 +76,15 @@ migrate_exited() { [ "$(state migrate)" = exited ]; }
 backend_running() { [ "$(state backend)" = running ]; }
 postgres_running() { [ "$(state postgres)" = running ]; }
 
-# GET https://localhost:$HTTPS_PORT<path> with normal TLS verification against the test CA.
+# GET https://localhost:$HTTPS_PORT<path> with TLS verification against the supplied trust anchor.
 https_get() {
-  curl --fail --silent --show-error --max-time 5 --cacert "$TMP/certs/ca.pem" \
+  curl --fail --silent --show-error --max-time 5 --cacert "${2:-$TMP/certs/ca.pem}" \
     --resolve "localhost:$HTTPS_PORT:127.0.0.1" "https://localhost:$HTTPS_PORT$1"
 }
 
 expect_health() {
-  local path="$1" body
-  body="$(https_get "$path")" || return 1
+  local body
+  body="$(https_get "$@")" || return 1
   [ "$body" = '{"status":"ok"}' ]
 }
 
@@ -184,7 +184,7 @@ compose down --volumes --remove-orphans >/dev/null 2>&1
 # --- Scenario 3: certificates --------------------------------------------------------
 
 for bad in missing malformed; do
-  echo "==> Check 6: $bad certificate files prevent HTTPS serving with a diagnostic"
+  echo "==> Check 6: $bad certificates in a read-only mount prevent HTTPS serving with a diagnostic"
   new_project "cert-$bad" "" "$TMP/certs/$bad"
   compose up -d --build >/dev/null 2>&1 || true
   nginx_diagnosed() {
@@ -212,21 +212,35 @@ for bad in expired mismatched; do
   compose down --volumes --remove-orphans >/dev/null 2>&1
 done
 
-# --- Scenario 4: published ports -----------------------------------------------------
+# --- Scenario 4: default Compose configuration and first start ----------------------
 
-echo "==> Check 8: only Nginx publishes a host port, and it is HTTPS"
+echo "==> Check 8: only Nginx publishes HTTPS and its certificate directory is writable"
 docker compose -f "$ROOT/compose.yaml" --env-file "$TMP/test.env" config --format json \
   >"$TMP/rendered.json" || fail "could not render compose.yaml"
-python3 - "$TMP/rendered.json" <<'PY' || fail "unexpected published ports in compose.yaml"
+python3 - "$TMP/rendered.json" <<'PY' || fail "unexpected port or certificate mount in compose.yaml"
 import json, sys
 services = json.load(open(sys.argv[1]))["services"]
 published = {name: svc["ports"] for name, svc in services.items() if svc.get("ports")}
 assert list(published) == ["nginx"], f"services with host ports: {list(published)}"
 ports = published["nginx"]
 assert len(ports) == 1 and int(ports[0]["target"]) == 443, f"nginx ports: {ports}"
+# The isolated fixture below must not hide a read-only mount in the default configuration.
+certs = next((v for v in services["nginx"]["volumes"] if v["target"] == "/etc/nginx/certs"), {})
+assert certs.get("type") == "bind" and not certs.get("read_only"), "expected a writable Nginx certificate bind mount"
 PY
 if grep -Eq 'listen +(\[::\]:)?80\b' "$ROOT"/nginx/conf.d/*.conf; then
   fail "Nginx listens for plaintext HTTP"
 fi
+
+echo "==> Check 9: first start generates a certificate and serves the application over HTTPS"
+mkdir "$TMP/certs/fallback"
+fallback_cert="$TMP/certs/fallback/localhost.pem"
+new_project cert-fallback "" "$TMP/certs/fallback" rw
+compose up -d --build || fail "compose up failed with an empty certificate directory"
+wait_for "Nginx to generate its fallback certificate" test -s "$fallback_cert"
+wait_for "frontend over HTTPS with the fallback certificate" https_get / "$fallback_cert" >/dev/null
+wait_for "database readiness over HTTPS with the fallback certificate" \
+  expect_health /api/health/ready "$fallback_cert"
+compose down --volumes --remove-orphans >/dev/null 2>&1
 
 echo "PASS: compose startup checks"

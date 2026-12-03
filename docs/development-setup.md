@@ -158,6 +158,9 @@ curl https://localhost/api/health/live     # {"status":"ok"}
 curl https://localhost/api/health/ready    # {"status":"ok"} once PostgreSQL is reachable
 ```
 
+For the self-signed fallback, add `--cacert nginx/certs/localhost.pem` to each `curl`
+command to trust just that certificate for the request.
+
 Only Nginx publishes a host port (443). PostgreSQL data lives in a named Docker volume and
 survives restarts; `docker compose down -v` deletes it. To browse the database with
 pgAdmin 4, see [section 9](#connecting-pgadmin-4-to-the-compose-database).
@@ -182,7 +185,8 @@ Notes:
 
 - The backend integration tests download an embedded PostgreSQL on first run.
 - The Compose scripts (`tests/integration/*.sh`) use isolated projects, ports and volumes,
-  so they do not touch your running stack or its data. They need no `.env` or certificates.
+  so they do not touch your running stack or its data. They need no `.env` or certificates
+  and verify that an empty, writable certificate directory supports first-start HTTPS.
 - `npm run test:e2e` expects the stack to be running (`docker compose up --build`) and the
   mkcert CA installed (section 3). It uses `NODE_OPTIONS=--use-system-ca` so Node trusts
   that CA. Reports go to `playwright-report/` and `test-results/` (git-ignored). It also

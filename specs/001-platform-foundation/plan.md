@@ -94,7 +94,8 @@ frontend/
 └── Dockerfile
 nginx/
 ├── conf.d/
-└── certs/                 # Local-only trusted development certificates
+├── entrypoint.d/          # Fallback certificate generation for first start
+└── certs/                 # Local-only HTTPS certificates and keys
 tests/
 └── e2e/
 compose.yaml

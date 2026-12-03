@@ -63,8 +63,10 @@ survives a restart.
   prevents startup with an actionable error containing no secret values.
 - Verify delayed database readiness preserves migration/backend startup ordering and
   a failed migration step prevents backend startup.
-- Verify missing or malformed certificate files prevent HTTPS serving with an actionable
-  diagnostic, and expired or hostname-mismatched certificates fail TLS verification.
+- Verify that an empty, writable certificate directory allows startup over HTTPS with a
+  generated self-signed localhost certificate. Missing files in a read-only mount or
+  malformed files must prevent HTTPS serving with an actionable diagnostic. Expired or
+  hostname-mismatched certificates must fail TLS verification.
 - Run a browser smoke test in the latest Chrome and confirm the initial page has no
   JavaScript console warnings or errors.
 - Verify the initial shell supports keyboard navigation and remains usable at narrow and
@@ -77,7 +79,8 @@ survives a restart.
 ### Functional Requirements
 
 - **FR-001**: Contributors MUST be able to start the frontend, backend, and database with
-  one documented command.
+  one documented command from a clean checkout with valid `.env` values and no pre-generated
+  certificates.
 - **FR-002**: The initial application page and browser-to-service traffic MUST be
   available over HTTPS; internal service communication MAY use plain HTTP.
 - **FR-003**: The backend MUST connect to the relational database, and startup MUST
@@ -107,8 +110,8 @@ survives a restart.
   application is restarted.
 - **SC-003**: Missing or invalid required configuration prevents startup with an
   actionable error that contains no secret values.
-- **SC-004**: The initial page works in the project's required browser without
-  browser-side warnings or errors.
+- **SC-004**: With a trusted local certificate, the initial page works in the project's
+  required browser without browser-side warnings or errors.
 - **SC-005**: The initial page remains usable with keyboard navigation at narrow and wide
   viewport sizes.
 

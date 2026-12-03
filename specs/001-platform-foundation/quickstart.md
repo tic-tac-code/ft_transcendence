@@ -37,8 +37,9 @@ This guide describes the validation flow for the foundation module.
    curl --fail https://localhost/api/health/ready
    ```
 
-5. With a trusted certificate from step 2, open `https://localhost` in Chrome. Verify
-   the page is responsive and keyboard usable, with no JavaScript console warnings or errors.
+5. Open `https://localhost` in Chrome. If you skipped step 2, accept the browser's
+   certificate warning for the self-signed certificate. Verify the page is responsive
+   and keyboard usable, with no JavaScript console warnings or errors.
 
 ## Verify persistence and configuration handling
 

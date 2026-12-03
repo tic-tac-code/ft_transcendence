@@ -110,8 +110,8 @@ survives a restart.
   application is restarted.
 - **SC-003**: Missing or invalid required configuration prevents startup with an
   actionable error that contains no secret values.
-- **SC-004**: With a trusted local certificate, the initial page works in the project's
-  required browser without browser-side warnings or errors.
+- **SC-004**: The initial page works in the project's required browser without JavaScript
+  console warnings or errors.
 - **SC-005**: The initial page remains usable with keyboard navigation at narrow and wide
   viewport sizes.
 

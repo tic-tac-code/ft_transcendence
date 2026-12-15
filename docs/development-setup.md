@@ -350,10 +350,10 @@ Per-OS notes:
 and edit *data* in your local database. Do **not** make lasting *schema* changes (tables,
 columns, indexes, constraints) through pgAdmin: every other contributor, CI, and the
 evaluation environment build the database only from the Prisma migrations, so manual
-changes would exist on your machine alone and cause migration drift. Change
-`backend/prisma/schema.prisma`, create a migration with Prisma, and commit it. Prototype
-in pgAdmin if useful, then reset with `docker compose down -v` (this deletes your local
-data) and re-apply the migrations.
+changes would exist on your machine alone and cause migration drift. Follow the
+[Prisma migration guide](../backend/prisma/README.md) to create and verify migrations.
+Prototype in pgAdmin if useful, then reset with `docker compose down -v` (this deletes
+your local data) and re-apply the migrations.
 
 ### Recommended VS Code extensions
 

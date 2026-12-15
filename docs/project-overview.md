@@ -70,8 +70,9 @@ this does not mean online gameplay or a real-time backend is already implemented
 - **PostgreSQL** provides persistent relational storage.
 - **Prisma** supplies schema and migration tooling. There are no product models or
   migrations yet, so the migration deployment currently succeeds as a no-op.
-- The **`pg` driver** supplies the database connection pool and the readiness query.
-  The current backend does not use a generated Prisma model client.
+- **Prisma Client** uses the PostgreSQL adapter and a shared connection pool
+  for backend queries. The readiness check runs through that client without
+  requiring any domain models.
 
 The API exposes two distinct checks:
 

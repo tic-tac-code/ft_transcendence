@@ -106,6 +106,7 @@ Foundation specification, technical research, implementation planning, and task
 generation and refinement. It also generated the initial foundation implementation:
 the npm workspaces, the React/Vite and NestJS scaffolds, lint, format and test tooling,
 environment validation, Prisma and database connectivity, the health endpoints, the
-Nginx and Docker Compose configuration, and their tests. Contributors remain responsible
-for reviewing, understanding, and verifying AI-assisted work before submitting it, and
-for updating this disclosure as AI use evolves.
+Nginx and Docker Compose configuration, and their tests. Copilot also assisted with the
+Prisma Client integration, the proposed database design, and the migration guide.
+Contributors remain responsible for reviewing, understanding, and verifying AI-assisted
+work before submitting it, and for updating this disclosure as AI use evolves.

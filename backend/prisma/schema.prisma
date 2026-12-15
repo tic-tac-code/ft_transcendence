@@ -1,3 +1,10 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
 // The foundation module defines no domain models. Later modules add models together
 // with committed migrations under prisma/migrations/. The connection URL is supplied by
 // prisma.config.ts.

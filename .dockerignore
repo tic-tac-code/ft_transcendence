@@ -4,6 +4,7 @@
 **/coverage
 **/playwright-report
 **/test-results
+backend/src/generated/prisma
 .git
 .github
 .specify

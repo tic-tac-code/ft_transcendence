@@ -31,6 +31,13 @@ describe('realtime gateway', () => {
     ana.emit('message:send', 'hello');
     expect(await received).toBe('hello');
   });
+  it.each([42, '', '   ', 'a'.repeat(151)])('rejects an invalid message: %j', async (bad) => {
+    let bobGotIt = false;
+    bob.on('message:new', () => (bobGotIt = true));
+    const reply = await ana.emitWithAck('message:send', bad);
+    expect(reply).toEqual({ ok: false });
+    expect(bobGotIt).toBe(false);
+  });
 });
 
 function waitFor(socket: Socket, event: string): Promise<unknown> {

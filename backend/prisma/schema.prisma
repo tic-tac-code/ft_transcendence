@@ -5,9 +5,38 @@ generator client {
   importFileExtension = "js"
 }
 
-// The foundation module defines no domain models. Later modules add models together
-// with committed migrations under prisma/migrations/. The connection URL is supplied by
-// prisma.config.ts.
+// The connection URL is supplied by prisma.config.ts.
 datasource db {
   provider = "postgresql"
+}
+
+model Account {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email              String?             @unique(map: "accounts_email_key") @db.VarChar(254)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  passwordCredential PasswordCredential?
+  sessions           AuthSession[]
+
+  @@map("accounts")
+}
+
+model PasswordCredential {
+  accountId    String   @id @map("account_id") @db.Uuid
+  passwordHash String   @map("password_hash") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("password_credentials")
+}
+
+model AuthSession {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([accountId], map: "auth_sessions_account_id_idx")
+  @@map("auth_sessions")
 }

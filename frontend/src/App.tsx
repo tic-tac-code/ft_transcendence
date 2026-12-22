@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router';
+import { LiveTest } from './realtime/LiveTest';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -61,6 +62,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/live-test" element={<LiveTest />} />
         </Routes>
       </main>
     </div>

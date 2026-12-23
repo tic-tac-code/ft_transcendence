@@ -4,7 +4,6 @@ BEGIN;
 CREATE TABLE "profile_pic" (
     "id" SERIAL NOT NULL,
     "path" TEXT NOT NULL,
-    "uploaded_by" UUID,
 
     CONSTRAINT "profile_pic_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "profile_pic_path_check" CHECK (btrim("path") <> '')
@@ -22,12 +21,11 @@ CREATE TABLE "theme" (
 
 CREATE UNIQUE INDEX "theme_one_default_idx" ON "theme"("is_default") WHERE "is_default";
 
--- Only library pictures are eligible as defaults, never another user's upload.
 CREATE FUNCTION random_profile_pic_id() RETURNS integer
 LANGUAGE sql VOLATILE
 SET search_path = pg_catalog, public
 AS $$
-    SELECT id FROM public.profile_pic WHERE uploaded_by IS NULL ORDER BY random() LIMIT 1;
+    SELECT id FROM public.profile_pic ORDER BY random() LIMIT 1;
 $$;
 
 CREATE FUNCTION default_theme_id() RETURNS integer
@@ -64,9 +62,6 @@ CREATE INDEX "app_user_theme_id_idx" ON "app_user"("theme_id");
 CREATE UNIQUE INDEX "profile_pic_path_key" ON "profile_pic"("path");
 
 -- CreateIndex
-CREATE INDEX "profile_pic_uploaded_by_idx" ON "profile_pic"("uploaded_by");
-
--- CreateIndex
 CREATE UNIQUE INDEX "theme_key_key" ON "theme"("key");
 
 -- AddForeignKey
@@ -74,9 +69,6 @@ ALTER TABLE "app_user" ADD CONSTRAINT "app_user_profile_pic_id_fkey" FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE "app_user" ADD CONSTRAINT "app_user_theme_id_fkey" FOREIGN KEY ("theme_id") REFERENCES "theme"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "profile_pic" ADD CONSTRAINT "profile_pic_uploaded_by_fkey" FOREIGN KEY ("uploaded_by") REFERENCES "app_user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 INSERT INTO "profile_pic" ("path") VALUES ('/avatars/default.svg');
 INSERT INTO "theme" ("key", "is_default") VALUES ('basic', true);

@@ -46,7 +46,7 @@ describe('initial user migration', () => {
     expect(updated.profilePicId).toBe(alternate.id);
   });
 
-  it('removes uploader metadata from the deployed profile picture table', async () => {
+  it('stores only picture IDs and paths in the library', async () => {
     const columns = await service.client.$queryRaw<{ column_name: string }[]>`
       SELECT column_name FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = 'profile_pic'

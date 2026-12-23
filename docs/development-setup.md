@@ -196,6 +196,11 @@ Notes:
   direct dependency; if no fixed release exists yet, pin the patched version under
   `overrides` in the root `package.json` (as done for Prisma's `effect` dependency) and
   verify the affected tool still works.
+- Prisma 7.10.1 pins a `mysql2` version affected by
+  [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
+  The root override pins the patched driver for that Prisma version without changing
+  the app's PostgreSQL adapter. Remove the override when upgrading to a Prisma release
+  that already includes a patched driver.
 
 ## 6. Git hooks and CI
 

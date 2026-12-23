@@ -52,7 +52,8 @@ Browser: https://localhost
 | `nginx` | Exposes HTTPS on port 443 and proxies frontend/API requests. |
 
 Only Nginx publishes a host port. The backend, frontend, and database communicate on the
-internal Docker network. Nginx also has WebSocket proxy configuration used by the live connection: check realtime.md;
+internal Docker network. Nginx also proxies the WebSocket traffic for the live connection (see
+[realtime.md](realtime.md)). Online gameplay is not implemented yet.
 this does not mean online gameplay or a real-time backend is already implemented.
 
 ### Frontend

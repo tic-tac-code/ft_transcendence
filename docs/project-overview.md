@@ -68,8 +68,8 @@ this does not mean online gameplay or a real-time backend is already implemented
 - **Node.js** runs the JavaScript produced from TypeScript.
 - **NestJS**, using Express, organizes the API into modules, controllers, and services.
 - **PostgreSQL** provides persistent relational storage.
-- **Prisma** supplies schema and migration tooling. There are no product models or
-  migrations yet, so the migration deployment currently succeeds as a no-op.
+- **Prisma** supplies schema and migration tooling. The initial migration creates
+  the [user, profile picture, and theme tables](../README.md#database-schema).
 - **Prisma Client** uses the PostgreSQL adapter and a shared connection pool
   for backend queries. The readiness check runs through that client without
   requiring any domain models.

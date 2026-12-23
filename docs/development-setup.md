@@ -196,6 +196,11 @@ Notes:
   direct dependency; if no fixed release exists yet, pin the patched version under
   `overrides` in the root `package.json` (as done for Prisma's `effect` dependency) and
   verify the affected tool still works.
+- Prisma 7.10.1 pins a `mysql2` version affected by
+  [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
+  The root override pins the patched driver for that Prisma version without changing
+  the app's PostgreSQL adapter. Remove the override when upgrading to a Prisma release
+  that already includes a patched driver.
 
 ## 6. Git hooks and CI
 
@@ -330,8 +335,9 @@ container if PostgreSQL publishes a host port. The opt-in
    Only tick **Save password?** if your OS account is private to you; pgAdmin stores it
    in its own configuration, outside the repository.
 
-3. Expand **Databases → `<POSTGRES_DB>` → Schemas → public → Tables**. Until a module adds
-   Prisma migrations the only table is `_prisma_migrations` (or none at all).
+3. Expand **Databases → `<POSTGRES_DB>` → Schemas → public → Tables**. Once the migration
+   service succeeds, this includes the [application tables](../README.md#database-schema)
+   and Prisma's `_prisma_migrations` history.
 
 4. To close the port again, restart without the overlay:
    `docker compose up -d` (Compose removes the published port from the container).

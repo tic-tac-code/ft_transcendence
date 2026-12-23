@@ -81,7 +81,21 @@ _TBD: final choices and the reasons for them._
 
 ## Database Schema
 
-_TBD_
+Prisma models and committed migrations define the PostgreSQL schema. Compose
+applies pending migrations before the backend starts.
+
+| Table | Purpose and relationships |
+| --- | --- |
+| `app_user` | A user has a generated UUID as its sole primary key. Usernames and emails are unique regardless of case. Each user references one profile picture and one theme. |
+| `profile_pic` | Stores picture paths. A null `uploaded_by` denotes a library picture; a non-null value references the user who uploaded it. |
+| `theme` | Stores theme keys. At most one theme is marked as the default. |
+
+When no picture or theme is supplied, PostgreSQL picks a library picture at
+random and selects the default theme (`basic`). The migration supplies both.
+This schema does not implement login, account deletion, or file uploads.
+
+See the [Prisma schema](backend/prisma/schema.prisma) and
+[migration guide](backend/prisma/README.md).
 
 ## Features List
 
@@ -107,6 +121,7 @@ generation and refinement. It also generated the initial foundation implementati
 the npm workspaces, the React/Vite and NestJS scaffolds, lint, format and test tooling,
 environment validation, Prisma and database connectivity, the health endpoints, the
 Nginx and Docker Compose configuration, and their tests. Copilot also assisted with the
-Prisma Client integration, the proposed database design, and the migration guide.
+Prisma Client integration, the proposed database design, the initial user schema
+migration, and the migration guide.
 Contributors remain responsible for reviewing, understanding, and verifying AI-assisted
 work before submitting it, and for updating this disclosure as AI use evolves.

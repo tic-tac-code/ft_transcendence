@@ -330,8 +330,9 @@ container if PostgreSQL publishes a host port. The opt-in
    Only tick **Save password?** if your OS account is private to you; pgAdmin stores it
    in its own configuration, outside the repository.
 
-3. Expand **Databases → `<POSTGRES_DB>` → Schemas → public → Tables**. Until a module adds
-   Prisma migrations the only table is `_prisma_migrations` (or none at all).
+3. Expand **Databases → `<POSTGRES_DB>` → Schemas → public → Tables**. Once the migration
+   service succeeds, this includes the [application tables](../README.md#database-schema)
+   and Prisma's `_prisma_migrations` history.
 
 4. To close the port again, restart without the overlay:
    `docker compose up -d` (Compose removes the published port from the container).

@@ -5,9 +5,43 @@ generator client {
   importFileExtension = "js"
 }
 
-// The foundation module defines no domain models. Later modules add models together
-// with committed migrations under prisma/migrations/. The connection URL is supplied by
-// prisma.config.ts.
+// The connection URL is supplied by prisma.config.ts.
 datasource db {
   provider = "postgresql"
+}
+
+model AppUser {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username     String
+  email        String
+  profilePicId Int          @default(dbgenerated("random_profile_pic_id()")) @map("profile_pic_id")
+  themeId      Int          @default(dbgenerated("default_theme_id()")) @map("theme_id")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  profilePic   ProfilePic   @relation("SelectedPicture", fields: [profilePicId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  theme        Theme        @relation(fields: [themeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  uploadedPics ProfilePic[] @relation("PictureUploader")
+
+  @@index([profilePicId], map: "app_user_profile_pic_id_idx")
+  @@index([themeId], map: "app_user_theme_id_idx")
+  @@map("app_user")
+}
+
+model ProfilePic {
+  id         Int       @id @default(autoincrement())
+  path       String    @unique
+  uploadedBy String?   @map("uploaded_by") @db.Uuid
+  uploader   AppUser?  @relation("PictureUploader", fields: [uploadedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  selectedBy AppUser[] @relation("SelectedPicture")
+
+  @@index([uploadedBy], map: "profile_pic_uploaded_by_idx")
+  @@map("profile_pic")
+}
+
+model Theme {
+  id        Int       @id @default(autoincrement())
+  key       String    @unique
+  isDefault Boolean   @default(false) @map("is_default")
+  users     AppUser[]
+
+  @@map("theme")
 }

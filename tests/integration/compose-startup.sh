@@ -154,7 +154,7 @@ sleep 8
 
 echo "==> Check 2: successful deployment precedes backend startup"
 wait_for "migration job to exit" migrate_exited
-[ "$(exit_code migrate)" = 0 ] || fail "initial no-op migration deployment failed"
+[ "$(exit_code migrate)" = 0 ] || fail "initial migration deployment failed"
 wait_for "backend to start" backend_running
 wait "$UP_PID" || fail "compose up failed"
 

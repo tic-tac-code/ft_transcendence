@@ -27,37 +27,32 @@ describe('initial user migration', () => {
     }
   });
 
-  it('assigns the seeded defaults and allows selecting an uploaded picture', async () => {
+  it('assigns the seeded defaults and allows selecting another library picture', async () => {
     const { appUser, profilePic } = service.client;
-    const uploader = await appUser.create({
-      data: { username: 'Uploader', email: 'uploader@example.test' },
+    const user = await appUser.create({
+      data: { username: 'NewPlayer', email: 'new-player@example.test' },
       include: { profilePic: true, theme: true },
     });
-    expect(uploader.profilePic).toMatchObject({ path: '/avatars/default.svg', uploadedBy: null });
-    expect(uploader.theme).toMatchObject({ key: 'basic', isDefault: true });
+    expect(user.profilePic.path).toBe('/avatars/default.svg');
+    expect(user.theme).toMatchObject({ key: 'basic', isDefault: true });
 
-    const uploaded = await profilePic.create({
-      data: { path: '/uploads/uploader.svg', uploadedBy: uploader.id },
+    const alternate = await profilePic.create({
+      data: { path: '/avatars/alternate.svg' },
     });
-    expect(uploaded.uploadedBy).toBe(uploader.id);
-
     const updated = await appUser.update({
-      where: { id: uploader.id },
-      data: { profilePicId: uploaded.id },
+      where: { id: user.id },
+      data: { profilePicId: alternate.id },
     });
-    expect(updated.profilePicId).toBe(uploaded.id);
+    expect(updated.profilePicId).toBe(alternate.id);
+  });
 
-    await expect(
-      service.client.$transaction(async (tx) => {
-        await tx.profilePic.updateMany({
-          where: { uploadedBy: null },
-          data: { uploadedBy: uploader.id },
-        });
-        await tx.appUser.create({
-          data: { username: 'NewPlayer', email: 'new-player@example.test' },
-        });
-      }),
-    ).rejects.toMatchObject({ code: 'P2011' });
+  it('removes uploader metadata from the deployed profile picture table', async () => {
+    const columns = await service.client.$queryRaw<{ column_name: string }[]>`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'profile_pic'
+      ORDER BY ordinal_position
+    `;
+    expect(columns.map(({ column_name }) => column_name)).toEqual(['id', 'path']);
   });
 
   it('rejects case variants of existing usernames and emails independently', async () => {

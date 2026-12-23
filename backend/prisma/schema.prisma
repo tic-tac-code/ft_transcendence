@@ -11,15 +11,14 @@ datasource db {
 }
 
 model AppUser {
-  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   username     String
   email        String
-  profilePicId Int          @default(dbgenerated("random_profile_pic_id()")) @map("profile_pic_id")
-  themeId      Int          @default(dbgenerated("default_theme_id()")) @map("theme_id")
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  profilePic   ProfilePic   @relation("SelectedPicture", fields: [profilePicId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  theme        Theme        @relation(fields: [themeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  uploadedPics ProfilePic[] @relation("PictureUploader")
+  profilePicId Int        @default(dbgenerated("random_profile_pic_id()")) @map("profile_pic_id")
+  themeId      Int        @default(dbgenerated("default_theme_id()")) @map("theme_id")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  profilePic   ProfilePic @relation(fields: [profilePicId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  theme        Theme      @relation(fields: [themeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([profilePicId], map: "app_user_profile_pic_id_idx")
   @@index([themeId], map: "app_user_theme_id_idx")
@@ -29,11 +28,8 @@ model AppUser {
 model ProfilePic {
   id         Int       @id @default(autoincrement())
   path       String    @unique
-  uploadedBy String?   @map("uploaded_by") @db.Uuid
-  uploader   AppUser?  @relation("PictureUploader", fields: [uploadedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  selectedBy AppUser[] @relation("SelectedPicture")
+  selectedBy AppUser[]
 
-  @@index([uploadedBy], map: "profile_pic_uploaded_by_idx")
   @@map("profile_pic")
 }
 

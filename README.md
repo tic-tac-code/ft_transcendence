@@ -87,12 +87,13 @@ applies pending migrations before the backend starts.
 | Table | Purpose and relationships |
 | --- | --- |
 | `app_user` | A user has a generated UUID as its sole primary key. Usernames and emails are unique regardless of case. Each user references one profile picture and one theme. |
-| `profile_pic` | Stores picture paths. A null `uploaded_by` denotes a library picture; a non-null value references the user who uploaded it. |
+| `profile_pic` | Stores paths for the developer-maintained avatar library. |
 | `theme` | Stores theme keys. At most one theme is marked as the default. |
 
-When no picture or theme is supplied, PostgreSQL picks a library picture at
-random and selects the default theme (`basic`). The migration supplies both.
-This schema does not implement login, account deletion, or file uploads.
+Users can choose only from the provided avatar library; they cannot upload
+their own pictures. If no picture or theme is supplied, PostgreSQL picks a
+library picture at random and selects the default theme (`basic`). The
+migration supplies both defaults. Login and account deletion are separate work.
 
 See the [Prisma schema](backend/prisma/schema.prisma) and
 [migration guide](backend/prisma/README.md).

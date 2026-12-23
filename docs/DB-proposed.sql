@@ -11,6 +11,7 @@ CREATE SCHEMA db_proposal;
 SET LOCAL search_path = db_proposal, pg_catalog;
 
 -- Catalog rows are developer-managed. Do not remove assets still used by users.
+-- Users can select an existing profile picture, not upload or register their own.
 CREATE TABLE profile_pic (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     path text NOT NULL UNIQUE CHECK (btrim(path) <> '')
@@ -307,7 +308,7 @@ COMMIT;
 -- Seed catalogs:
 --   Insert the real profile-picture/theme paths. Mark the basic theme is_default.
 --   Omit profile_pic_id/theme_id during registration to use the database defaults;
---   provide valid IDs when a user explicitly chooses them.
+--   accept only existing catalog IDs when a user chooses or changes a selection.
 --
 -- Social operations:
 --   Lock both app_user rows in UUID order (SELECT ... ORDER BY id FOR UPDATE).

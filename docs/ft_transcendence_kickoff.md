@@ -147,6 +147,11 @@ You need 14 points (Major = 2, Minor = 1). Aim for 17–19, because a broken mod
 | Spectator mode | Minor | 1 | Game | yes |
 | **Total (yes)** | — | 24 | — | — |
 
+**Profile pictures:** The team provides an avatar library. Users get a default
+from the library and can change it by selecting another provided picture.
+Custom profile-picture uploads are out of scope. Verify this scope against the
+evaluation requirements before counting points for standard user management.
+
 - [x] Module list agreed, total between 17 and 19
 - [x] Dependencies checked (gaming modules and Game stats need a game; Advanced chat needs basic chat; SSR excludes ICP)
 - [x] Modules ruled out written down so nobody drifts into them

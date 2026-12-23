@@ -18,7 +18,7 @@ services:
       start_period: 5s
     restart: unless-stopped
 
-  # One-shot job: runs `prisma migrate deploy` (a no-op until domain migrations exist).
+  # One-shot job: applies pending Prisma migrations.
   # The backend starts only if it exits successfully.
   migrate:
     build:

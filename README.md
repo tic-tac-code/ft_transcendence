@@ -108,5 +108,6 @@ the npm workspaces, the React/Vite and NestJS scaffolds, lint, format and test t
 environment validation, Prisma and database connectivity, the health endpoints, the
 Nginx and Docker Compose configuration, and their tests. Copilot also assisted with the
 Prisma Client integration, the proposed database design, and the migration guide.
+Claude code guided the real-time connection: it provided the code, tests and docs.
 Contributors remain responsible for reviewing, understanding, and verifying AI-assisted
 work before submitting it, and for updating this disclosure as AI use evolves.
